@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بطاقات وهاب التفاعلية</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .wrap { max-width: 1220px; margin: auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      padding: 18px 22px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.08);
+      margin-bottom: 18px;
+    }
+    header h1 { margin: 0; font-size: 26px; color: var(--gold); }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: 0;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      margin: 2px;
+    }
+    button:hover { opacity: .9; }
+    button.secondary { background: #334155; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 14px;
+    }
+    .cat-card {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform .15s, border-color .15s;
+    }
+    .cat-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .cat-card.used { opacity: .45; }
+    .cat-name { margin-top: 10px; font-weight: bold; font-size: 15px; }
+    .cat-count { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2,6,23,.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 780px;
+      background: var(--panel);
+      border-radius: 18px;
+      padding: 22px;
+      border: 1px solid rgba(255,255,255,.12);
+      max-height: 92vh;
+      overflow: auto;
+    }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .media-box {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pair-grid img, .media-box img { max-width: 100%; max-height: 280px; border-radius: 10px; }
+    .blur-img { filter: blur(18px); transition: filter .3s; }
+    .answer-box {
+      margin-top: 14px;
+      background: rgba(22,163,74,.12);
+      border: 1px solid rgba(22,163,74,.4);
+      padding: 14px;
+      border-radius: 12px;
+      display: none;
+    }
+    .answer-box.show { display: block; }
+    #qrcode {
+      background: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-top: 10px;
+    }
+    .card-link { color: var(--accent); font-size: 13px; word-break: break-all; display: block; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>⚡ بطاقات وهاب</h1>
+        <small style="color:var(--muted)">25 فئة • باركود تفاعلي • جاهز لـ GitHub Pages</small>
+      </div>
+      <button class="secondary" onclick="resetUsed()">إعادة ضبط الكروت</button>
+    </header>
+
+    <div class="grid" id="categoriesGrid"></div>
+  </div>
+
+  <div class="modal" id="qModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h2 id="mTitle" style="margin:0"></h2>
+        <div>
+          <button class="secondary" onclick="nextQuestion()">بطاقة أخرى</button>
+          <button class="secondary" onclick="closeModal()">إغلاق</button>
+        </div>
+      </div>
+
+      <h3 id="mQuestion" style="line-height:1.7"></h3>
+      <div class="media-box" id="mMedia"></div>
+
+      <div>
+        <button onclick="toggleAnswer()">إظهار الكلمة / الإجابة والشرح</button>
+      </div>
+
+      <div class="answer-box" id="mAnswerBox">
+        <div><strong>الإجابة:</strong> <span id="mAnswer"></span></div>
+        <div style="margin-top:6px"><strong>الشرح:</strong> <span id="mExplain"></span></div>
+        <div id="qrcode"></div>
+        <a class="card-link" id="mLink" target="_blank"></a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      { id: "sahaba", name: "الصحابة والصحابيات", file: "sahaba.json", icon: "🕌", color: "#0f766e" },
+      { id: "letters", name: "حروف", file: "letters.json", icon: "🔤", color: "#1d4ed8" },
+      { id: "focus_video", name: "ركز شوي", file: "focus_video.json", icon: "🎬", color: "#b91c1c" },
+      { id: "voice", name: "وضح الصوت", file: "voice.json", icon: "🎙️", color: "#7c3aed" },
+      { id: "blur_img", name: "وضح شوي", file: "blur_img
