@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بطاقات وهاب التفاعلية</title>
+  <title>أسئلة وهاب</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -91,6 +91,8 @@
       overflow: auto;
     }
     .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .level-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .pill { background: var(--card); color: var(--gold); padding: 5px 10px; border-radius: 999px; font-size: 13px; }
     .media-box {
       background: var(--bg);
       border-radius: 14px;
@@ -124,10 +126,10 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>⚡ بطاقات وهاب</h1>
-        <small style="color:var(--muted)">25 فئة • باركود تفاعلي • جاهز لـ GitHub Pages</small>
+        <h1>⚡ أسئلة وهاب</h1>
+        <small style="color:var(--muted)">25 فئة • سؤال وجواب وشرح • باركود تفاعلي</small>
       </div>
-      <button class="secondary" onclick="resetUsed()">إعادة ضبط الكروت</button>
+      <button class="secondary" onclick="resetUsed()">إعادة ضبط الأسئلة</button>
     </header>
 
     <div class="grid" id="categoriesGrid"></div>
@@ -138,20 +140,28 @@
       <div class="modal-top">
         <h2 id="mTitle" style="margin:0"></h2>
         <div>
-          <button class="secondary" onclick="nextQuestion()">بطاقة أخرى</button>
+          <button class="secondary" onclick="nextQuestion()">السؤال التالي</button>
           <button class="secondary" onclick="closeModal()">إغلاق</button>
         </div>
+      </div>
+
+      <div class="level-bar">
+        <span class="pill" id="mLevel">مستوى السؤال: سهل</span>
+        <button class="secondary" onclick="filterByLevel('all')">الكل</button>
+        <button class="secondary" onclick="filterByLevel('easy')">سهل</button>
+        <button class="secondary" onclick="filterByLevel('medium')">متوسط</button>
+        <button class="secondary" onclick="filterByLevel('hard')">صعب</button>
       </div>
 
       <h3 id="mQuestion" style="line-height:1.7"></h3>
       <div class="media-box" id="mMedia"></div>
 
       <div>
-        <button onclick="toggleAnswer()">إظهار الكلمة / الإجابة والشرح</button>
+        <button onclick="toggleAnswer()">إظهار الجواب والشرح</button>
       </div>
 
       <div class="answer-box" id="mAnswerBox">
-        <div><strong>الإجابة:</strong> <span id="mAnswer"></span></div>
+        <div><strong>الجواب:</strong> <span id="mAnswer"></span></div>
         <div style="margin-top:6px"><strong>الشرح:</strong> <span id="mExplain"></span></div>
         <div id="qrcode"></div>
         <a class="card-link" id="mLink" target="_blank"></a>
@@ -165,4 +175,181 @@
       { id: "letters", name: "حروف", file: "letters.json", icon: "🔤", color: "#1d4ed8" },
       { id: "focus_video", name: "ركز شوي", file: "focus_video.json", icon: "🎬", color: "#b91c1c" },
       { id: "voice", name: "وضح الصوت", file: "voice.json", icon: "🎙️", color: "#7c3aed" },
-      { id: "blur_img", name: "وضح شوي", file: "blur_img
+      { id: "blur_img", name: "وضح شوي", file: "blur_img.json", icon: "🌫️", color: "#4b5563" },
+      { id: "no_dots", name: "بدون نقاط", file: "no_dots.json", icon: "✍️", color: "#0369a1" },
+      { id: "pair_img", name: "خمن صورة", file: "pair_img.json", icon: "🖼️", color: "#c2410c" },
+      { id: "no_word", name: "ولا كلمة", file: "no_word.json", icon: "📲", color: "#15803d" },
+      { id: "arab_series", name: "المسلسلات العربية", file: "arab_series.json", icon: "🎭", color: "#a16207" },
+      { id: "foreign_series", name: "المسلسلات الأجنبية", file: "foreign_series.json", icon: "🍿", color: "#be123c" },
+      { id: "general", name: "أسئلة عامة", file: "general.json", icon: "🧠", color: "#4338ca" },
+      { id: "maps", name: "خرائط ومعالم", file: "maps.json", icon: "🗺️", color: "#047857" },
+      { id: "geography", name: "جغرافيا", file: "geography.json", icon: "🌍", color: "#0e7490" },
+      { id: "geology", name: "جيولوجيا", file: "geology.json", icon: "🌋", color: "#9a3412" },
+      { id: "science", name: "علوم", file: "science.json", icon: "🔬", color: "#6d28d9" },
+      { id: "prophets", name: "الرسل والأنبياء", file: "prophets.json", icon: "📜", color: "#854d0e" },
+      { id: "islamic", name: "إسلاميات", file: "islamic.json", icon: "📿", color: "#166534" },
+      { id: "poetry", name: "الشعر النبطي والأدب", file: "poetry.json", icon: "🪶", color: "#92400e" },
+      { id: "arab_history", name: "تاريخ العرب", file: "arab_history.json", icon: "⚔️", color: "#7f1d1d" },
+      { id: "cars", name: "السيارات والميكانيكا", file: "cars.json", icon: "🚗", color: "#334155" },
+      { id: "sports", name: "الرياضة وكرة القدم", file: "sports.json", icon: "⚽", color: "#15803d" },
+      { id: "riddles", name: "ألغاز وذكاء", file: "riddles.json", icon: "🧩", color: "#5b21b6" },
+      { id: "proverbs", name: "أمثال وحكم", file: "proverbs.json", icon: "💬", color: "#1e40af" },
+      { id: "tech_gaming", name: "تقنية وألعاب", file: "tech_gaming.json", icon: "🎮", color: "#0f172a" },
+      { id: "inventions", name: "اختراعات واكتشافات", file: "inventions.json", icon: "💡", color: "#ca8a04" }
+    ];
+
+    const FALLBACK_BANK = {
+      sahaba: [
+        { id: "sh-1", level: "easy", q: "من أول الخلفاء الراشدين؟", answer: "أبو بكر الصديق رضي الله عنه", explanation: "أول من أسلم من الرجال ورفيق النبي ﷺ في الهجرة." },
+        { id: "sh-2", level: "medium", q: "من الصحابي الملقب بـ «سيف الله المسلول»؟", answer: "خالد بن الوليد رضي الله عنه", explanation: "لقّبه النبي ﷺ بذلك بعد غزوة مؤتة." }
+      ],
+      no_dots: [
+        { id: "nd-1", level: "easy", q: "كلمة خالية من النقاط تعني: المجد والرفعة؟", answer: "علا / حلم", explanation: "تعتمد الفئة على حروف مهملة الإعجام." }
+      ],
+      no_word: [
+        { id: "nw-1", level: "medium", q: "امسح الباركود لترى الكلمة وشرحها", answer: "سراب", explanation: "ظاهرة بصرية ناتجة عن انكسار الضوء في طبقات الهواء مختلفة الحرارة." }
+      ]
+    };
+
+    const LEVEL_LABELS = { all: "الكل", easy: "سهل", medium: "متوسط", hard: "صعب" };
+
+    const state = {
+      currentCat: null,
+      levelFilter: "all",
+      questionsByCat: {},
+      usedIds: new Set()
+    };
+
+    function svgThumb(cat) {
+      return `
+        <svg width="86" height="86" viewBox="0 0 86 86" xmlns="http://www.w3.org/2000/svg">
+          <rect width="86" height="86" rx="18" fill="${cat.color}" />
+          <circle cx="43" cy="43" r="29" fill="rgba(255,255,255,.14)" />
+          <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="38">${cat.icon}</text>
+        </svg>`;
+    }
+
+    async function loadCategoriesData() {
+      for (const cat of CATEGORIES) {
+        try {
+          const res = await fetch(`data/questions/${cat.file}`, { cache: "no-store" });
+          if (!res.ok) throw new Error();
+          const data = await res.json();
+          state.questionsByCat[cat.id] = Array.isArray(data) && data.length ? data : (FALLBACK_BANK[cat.id] || []);
+        } catch {
+          state.questionsByCat[cat.id] = FALLBACK_BANK[cat.id] || [{
+            id: `${cat.id}-demo`,
+            level: "easy",
+            q: `سؤال تجريبي لفئة ${cat.name} — أضف 50+ سؤال في data/questions/${cat.file}`,
+            answer: "جواب نموذجي",
+            explanation: "شرح مختصر يظهر عند فتح الجواب."
+          }];
+        }
+      }
+      renderGrid();
+      handleDeepLinkCard();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("categoriesGrid");
+      grid.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const list = state.questionsByCat[cat.id] || [];
+        const allUsed = list.length > 0 && list.every(q => state.usedIds.has(q.id));
+        const card = document.createElement("div");
+        card.className = `cat-card ${allUsed ? "used" : ""}`;
+        card.innerHTML = `
+          ${svgThumb(cat)}
+          <div class="cat-name">${cat.name}</div>
+          <div class="cat-count">${list.length} سؤال</div>
+        `;
+        card.onclick = () => openCategory(cat);
+        grid.appendChild(card);
+      });
+    }
+
+    function openCategory(cat) {
+      state.currentCat = cat;
+      state.levelFilter = "all";
+      document.getElementById("qModal").classList.add("open");
+      nextQuestion();
+    }
+
+    function closeModal() {
+      document.getElementById("qModal").classList.remove("open");
+      renderGrid();
+    }
+
+    function resetUsed() {
+      state.usedIds.clear();
+      renderGrid();
+    }
+
+    function filterByLevel(level) {
+      state.levelFilter = level;
+      nextQuestion();
+    }
+
+    function nextQuestion(specificItem = null) {
+      const cat = state.currentCat;
+      const allPool = state.questionsByCat[cat.id] || [];
+      const filtered = state.levelFilter === "all"
+        ? allPool
+        : allPool.filter(q => (q.level || "medium") === state.levelFilter);
+      const pool = filtered.length ? filtered : allPool;
+      const item = specificItem || pool.find(q => !state.usedIds.has(q.id)) || pool[0];
+      if (!item) return;
+
+      state.usedIds.add(item.id);
+      document.getElementById("mTitle").textContent = `${cat.icon} ${cat.name}`;
+      document.getElementById("mLevel").textContent = `المستوى: ${LEVEL_LABELS[item.level] || "متوسط"} (الفلتر: ${LEVEL_LABELS[state.levelFilter]})`;
+      document.getElementById("mQuestion").textContent = item.q;
+      document.getElementById("mAnswer").textContent = item.answer;
+      document.getElementById("mExplain").textContent = item.explanation || "";
+      document.getElementById("mAnswerBox").classList.remove("show");
+
+      const media = document.getElementById("mMedia");
+      if (cat.id === "blur_img" && item.image) {
+        media.innerHTML = `<img id="blurTarget" class="blur-img" src="${item.image}" alt="صورة مغبشة" /><br><button class="secondary" onclick="document.getElementById('blurTarget').style.filter='blur(0px)'">توضيح الصورة</button>`;
+      } else if (cat.id === "pair_img" && item.images?.length === 2) {
+        media.innerHTML = `<div class="pair-grid"><img src="${item.images[0]}" /><img src="${item.images[1]}" /></div>`;
+      } else if (cat.id === "focus_video" && item.video) {
+        media.innerHTML = `<video controls src="${item.video}" style="max-width:100%;max-height:280px;border-radius:10px"></video>`;
+      } else if (cat.id === "voice" && item.audio) {
+        media.innerHTML = `<audio controls src="${item.audio}"></audio>`;
+      } else {
+        media.innerHTML = svgThumb(cat);
+      }
+
+      const shareUrl = `${location.origin}${location.pathname}?cat=${cat.id}&card=${encodeURIComponent(item.id)}`;
+      const qrEl = document.getElementById("qrcode");
+      qrEl.innerHTML = "";
+      new QRCode(qrEl, { text: shareUrl, width: 135, height: 135 });
+      const linkEl = document.getElementById("mLink");
+      linkEl.href = shareUrl;
+      linkEl.textContent = shareUrl;
+    }
+
+    function toggleAnswer() {
+      document.getElementById("mAnswerBox").classList.toggle("show");
+    }
+
+    function handleDeepLinkCard() {
+      const params = new URLSearchParams(location.search);
+      const catId = params.get("cat");
+      const cardId = params.get("card");
+      if (!catId || !cardId) return;
+      const cat = CATEGORIES.find(c => c.id === catId);
+      const item = (state.questionsByCat[catId] || []).find(q => q.id === cardId);
+      if (cat && item) {
+        state.currentCat = cat;
+        document.getElementById("qModal").classList.add("open");
+        nextQuestion(item);
+        toggleAnswer();
+      }
+    }
+
+    loadCategoriesData();
+  </script>
+</body>
+</html>
