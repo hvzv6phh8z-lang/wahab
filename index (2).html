@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>وهاب</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #151d2b;
+      --card-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --t1: #f59e0b;
+      --t2: #14b8a6;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+    }
+    .app { max-width: 1200px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 1.7rem; }
+    .status { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: #2563eb; border-color: #3b82f6; }
+    .teams {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .team {
+      background: var(--card-2);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .team.t1.active { border-color: var(--t1); }
+    .team.t2.active { border-color: var(--t2); }
+    .score { font-size: 2rem; font-weight: 800; margin-top: 4px; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .cat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .cat-title { font-weight: 800; text-align: center; font-size: 1.05rem; }
+    .pts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pt-btn { padding: 10px 6px; font-size: 0.95rem; }
+    .pt-btn.used { opacity: 0.35; text-decoration: line-through; cursor: default; }
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(720px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: grid; gap: 14px;
+    }
+    .q-text { font-size: 1.35rem; line-height: 1.65; font-weight: 700; }
+    .a-box {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1.15rem;
+    }
+    .hidden { display: none !important; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card top">
+      <div>
+        <h1>وهاب</h1>
+        <p class="status" id="statusText">جاري تحميل الأسئلة...</p>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" id="newBoardBtn">لوحة جديدة</button>
+        <button id="resetScoresBtn">تصفير النقاط</button>
+      </div>
+    </div>
+
+    <div class="teams">
+      <div class="card team t1 active" id="team1Card" onclick="setActiveTeam(1)">
+        <div id="team1Name">الفريق الأول</div>
+        <div class="score" id="score1">0</div>
+      </div>
+      <div class="card team t2" id="team2Card" onclick="setActiveTeam(2)">
+        <div id="team2Name">الفريق الثاني</div>
+        <div class="score" id="score2">0</div>
+      </div>
+    </div>
+
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div id="modalMeta" class="status"></div>
+      <div class="q-text" id="modalQuestion"></div>
+      <div class="a-box hidden" id="modalAnswer"></div>
+      <div class="modal-actions">
+        <button id="showAnswerBtn">إظهار الإجابة</button>
+        <button id="award1Btn">نقاط للفريق الأول</button>
+        <button id="award2Btn">نقاط للفريق الثاني</button>
+        <button id="closeModalBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MAX_CATEGORIES = 50;
+    const EXCLUDED_CATEGORIES = new Set(["السيارات", "ميكانيك السيارات", "المحركات"]);
+    const POINTS = [200, 400, 600];
+    const STORAGE_KEY = "wahab_state_v2";
+
+    let pool = {};
+    let currentBoard = [];
+    let activeTeam = 1;
+    let scores = { 1: 0, 2: 0 };
+    let usedTiles = new Set();
+    let activeQuestion = null;
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function normalizeQuestions(raw) {
+      const map = {};
+      const list = Array.isArray(raw) ? raw : (raw && typeof raw === "object" ? Object.entries(raw) : []);
+      if (!Array.isArray(raw) && raw && typeof raw === "object") {
+        for (const [cat, items] of Object.entries(raw)) {
+          if (EXCLUDED_CATEGORIES.has(String(cat).trim())) continue;
+          if (Array.isArray(items) && items.length) map[cat] = items;
+        }
+      } else {
+        for (const item of list) {
+          const cat = String(item.category || item.cat || "عام").trim();
+          if (EXCLUDED_CATEGORIES.has(cat)) continue;
+          if (!map[cat]) map[cat] = [];
+          map[cat].push({
+            q: item.q || item.question || "",
+            a: item.a || item.answer || ""
+          });
+        }
+      }
+      return map;
+    }
+
+    async function loadQuestions() {
+      const sources = ["./questions_updated.json", "./questions.json"];
+      for (const src of sources) {
+        try {
+          const res = await fetch(`${src}?v=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const normalized = normalizeQuestions(data);
+          const keys = Object.keys(normalized);
+          if (keys.length) {
+            pool = normalized;
+            const totalQ = keys.reduce((acc, k) => acc + pool[k].length, 0);
+            const selectedCount = Math.min(MAX_CATEGORIES, keys.length);
+            document.getElementById("statusText").textContent =
+              `تم تحميل ${totalQ} سؤال عبر ${selectedCount} فئة (مستبعد: السيارات، ميكانيك السيارات، المحركات)`;
+            return;
+          }
+        } catch (_) {}
+      }
+      document.getElementById("statusText").textContent = "تعذر تحميل ملف الأسئلة.";
+    }
+
+    function buildBoard() {
+      const cats = shuffle(Object.keys(pool)).slice(0, MAX_CATEGORIES);
+      currentBoard = cats.map((cat) => {
+        const qs = shuffle(pool[cat]);
+        const slots = {};
+        POINTS.forEach((p, idx) => {
+          slots[p] = qs[idx % qs.length] || { q: "سؤال غير متوفر", a: "—" };
+        });
+        return { cat, slots };
+      });
+      usedTiles.clear();
+      saveState();
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+      currentBoard.forEach((item, cIdx) => {
+        const card = document.createElement("div");
+        card.className = "cat";
+        const title = document.createElement("div");
+        title.className = "cat-title";
+        title.textContent = item.cat;
+
+        const pts = document.createElement("div");
+        pts.className = "pts";
+
+        POINTS.forEach((p) => {
+          const key = `${cIdx}:${p}`;
+          const btn = document.createElement("button");
+          btn.className = "pt-btn" + (usedTiles.has(key) ? " used" : "");
+          btn.textContent = p;
+          btn.onclick = () => openQuestion(cIdx, p, key);
+          pts.appendChild(btn);
+        });
+
+        card.appendChild(title);
+        card.appendChild(pts);
+        board.appendChild(card);
+      });
+    }
+
+    function openQuestion(cIdx, pts, key) {
+      const qObj = currentBoard[cIdx].slots[pts];
+      activeQuestion = { pts, key };
+      document.getElementById("modalMeta").textContent = `${currentBoard[cIdx].cat} — ${pts} نقطة`;
+      document.getElementById("modalQuestion").textContent = qObj.q;
+      const ans = document.getElementById("modalAnswer");
+      ans.textContent = qObj.a;
+      ans.classList.add("hidden");
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      activeQuestion = null;
+    }
+
+    function award(team) {
+      if (!activeQuestion) return;
+      scores[team] += activeQuestion.pts;
+      usedTiles.add(activeQuestion.key);
+      updateScores();
+      saveState();
+      renderBoard();
+      closeModal();
+    }
+
+    function setActiveTeam(team) {
+      activeTeam = team;
+      document.getElementById("team1Card").classList.toggle("active", team === 1);
+      document.getElementById("team2Card").classList.toggle("active", team === 2);
+    }
+
+    function updateScores() {
+      document.getElementById("score1").textContent = scores[1];
+      document.getElementById("score2").textContent = scores[2];
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentBoard,
+          scores,
+          usedTiles: Array.from(usedTiles)
+        }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!Array.isArray(data.currentBoard) || !data.currentBoard.length) return false;
+        currentBoard = data.currentBoard.slice(0, MAX_CATEGORIES);
+        scores = data.scores || { 1: 0, 2: 0 };
+        usedTiles = new Set(data.usedTiles || []);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    document.getElementById("newBoardBtn").onclick = buildBoard;
+    document.getElementById("resetScoresBtn").onclick = () => {
+      scores = { 1: 0, 2: 0 };
+      updateScores();
+      saveState();
+    };
+    document.getElementById("showAnswerBtn").onclick = () => {
+      document.getElementById("modalAnswer").classList.remove("hidden");
+    };
+    document.getElementById("award1Btn").onclick = () => award(1);
+    document.getElementById("award2Btn").onclick = () => award(2);
+    document.getElementById("closeModalBtn").onclick = closeModal;
+
+    (async () => {
+      await loadQuestions();
+      if (!loadState()) buildBoard();
+      else renderBoard();
+      updateScores();
+    })();
+  </script>
+</body>
+</html>
