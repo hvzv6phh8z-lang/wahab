@@ -4,84 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لعبة وهاب — سين جيم</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #f59e0b;
-      --ok: #16a34a;
-      --danger: #dc2626;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
-    }
-    .wrap { max-width: 1240px; margin: auto; }
-    .screen { display: none; }
-    .screen.active { display: block; }
-
-    /* شاشة البداية */
-    .home {
-      min-height: 82vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      text-align: center;
-    }
-    .home h1 { font-size: 42px; margin: 0; color: var(--gold); }
-    .home p { color: var(--muted); margin: 0 0 10px; }
-    .home-btn {
-      width: 280px;
-      padding: 16px 24px;
-      font-size: 20px;
-      font-weight: bold;
-      border-radius: 14px;
-      border: 0;
-      cursor: pointer;
-    }
-    .btn-start { background: var(--gold); color: #0f172a; }
-    .btn-settings { background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.15); }
-
-    /* عناوين وصناديق */
-    .panel {
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 18px;
-    }
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    button {
-      background: #2563eb;
-      color: #fff;
-      border: 0;
-      padding: 9px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-family: inherit;
-      margin: 2px;
-    }
-    button:hover { opacity: .92; }
-    button.secondary { background: #334155; }
-    button.gold { background: var(--gold); color: #0f172a; font-weight: bold; }
-    button.used-btn { opacity: .35; text-decoration: line-through; }
-
-    /* شبكة الفئات مربعات
+    body { margin:0; font-family:Tahoma,Arial,sans-serif; background:#0b1120; color:#f8fafc; padding:24px; }
+    .home { min-height:75vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; }
+    h1 { color:#f59e0b; margin:0; font-size:38px; }
+    button { width:260px; padding:15px; font-size:19px; border-radius:12px; border:0; cursor:pointer; font-family:inherit; }
+    .start { background:#f59e0b; color:#0b1120; font-weight:bold; }
+    .settings { background:#1e293b; color:#f8fafc; }
+    #err { color:#f87171; font-size:13px; margin-top:12px; direction:ltr; }
+  </style>
+</head>
+<body>
+  <div class="home" id="app">
+    <h1>⚡️ وهاب</h1>
+    <button class="start" onclick="alert('شغّالة! نركب باقي الشاشات')">ابدأ اللعب</button>
+    <button class="settings" onclick="alert('الإعدادات')">الإعدادات</button>
+    <div id="err"></div>
+  </div>
+  <script>
+    window.onerror = (msg, src, line) => {
+      document.getElementById('err').textContent = `${msg} (${line})`;
+    };
+  </script>
+</body>
+</html>
