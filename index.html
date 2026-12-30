@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> وهاب</title>
+  <title> وهاب  </title>
   <style>
     :root {
       --bg: #0b1120;
@@ -20,20 +20,39 @@
     .screen { display: none; }
     .screen.active { display: block; }
 
-    .home { min-height: 78vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+    /* قائمة البداية المستقلة */
+    .home { min-height: 82vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
     .home h1 { font-size: 40px; margin: 0; color: var(--gold); }
     .home p { color: var(--muted); margin: 0 0 8px; }
-    .home-btn { width: 270px; padding: 15px 22px; font-size: 19px; font-weight: bold; border-radius: 14px; border: 0; cursor: pointer; font-family: inherit; }
+    .home-btn { width: 280px; padding: 15px 22px; font-size: 20px; font-weight: bold; border-radius: 14px; border: 0; cursor: pointer; font-family: inherit; }
     .btn-start { background: var(--gold); color: #0b1120; }
     .btn-settings { background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.15); }
 
     .panel { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
     .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
     button { background: #2563eb; color: #fff; border: 0; padding: 9px 14px; border-radius: 10px; cursor: pointer; font-family: inherit; margin: 2px; }
+    button:hover { opacity: .92; }
     button.secondary { background: #334155; }
     button.gold { background: var(--gold); color: #0b1120; font-weight: bold; }
     button.used-btn { opacity: .35; text-decoration: line-through; }
 
+    /* الإعدادات (تصدير واستيراد JSON) */
+    .settings-box { max-width: 720px; margin: 28px auto; }
+    .json-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: Consolas, monospace;
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* اختيار الفئات */
     .cats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
     .cat-box { background: var(--card); border: 2px solid transparent; border-radius: 14px; padding: 12px; text-align: center; cursor: pointer; }
     .cat-box.selected { border-color: var(--gold); background: #172554; }
@@ -45,6 +64,7 @@
     .help-chip { padding: 9px 13px; border-radius: 12px; background: var(--card); border: 2px solid transparent; cursor: pointer; }
     .help-chip.selected { border-color: var(--accent); background: #0c4a6e; }
 
+    /* لوحة اللعب */
     .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .team-card { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px; }
     .team-head { display: flex; justify-content: space-between; align-items: center; }
@@ -59,6 +79,7 @@
     .q-slot.done { opacity: .35; cursor: not-allowed; }
     .q-slot small { display: block; color: var(--muted); font-weight: normal; font-size: 11px; margin-top: 3px; }
 
+    /* نافذة السؤال */
     .modal { position: fixed; inset: 0; background: rgba(2,6,23,.86); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
     .modal.open { display: flex; }
     .modal-box { width: 100%; max-width: 760px; background: var(--panel); border-radius: 18px; padding: 20px; max-height: 92vh; overflow: auto; border: 1px solid rgba(255,255,255,.12); }
@@ -74,51 +95,82 @@
 </head>
 <body>
   <div class="wrap">
+
+    <!-- 1. قائمة البداية المستقلة -->
     <section id="screenHome" class="screen active home">
       <h1>⚡ لعبة وهاب</h1>
       <p>• 25 فئة • باركود تفاعلي</p>
-      <button class="home-btn btn-start" onclick="goSetup()">ابدأ اللعب</button>
-      <button class="home-btn btn-settings" onclick="openSettingsInfo()">الإعدادات</button>
-      <div class="notice" id="homeNotice"></div>
+      <button class="home-btn btn-start" onclick="goCategories()">ابدأ اللعب</button>
+      <button class="home-btn btn-settings" onclick="goSettings()">الإعدادات</button>
     </section>
 
-    <section id="screenSetup" class="screen">
+    <!-- 2. قائمة الإعدادات المستقلة (JSON تصدير واستيراد) -->
+    <section id="screenSettings" class="screen settings-box">
       <div class="top-bar">
-        <h2>إعداد الجولة (<span id="selectedCount">0</span> / 6 فئات)</h2>
+        <h2>⚙️ الإعدادات (JSON)</h2>
+        <button class="secondary" onclick="showScreen('screenHome')">رجوع</button>
+      </div>
+      <div class="panel">
+        <p style="color:var(--muted);margin-top:0">تصدير واستيراد ملفات الأسئلة والإعدادات بصيغة JSON.</p>
+        <div class="json-actions">
+          <button class="gold" onclick="exportJSONFile()">تصدير ملف JSON</button>
+          <button onclick="copyJSONToBox()">عرض JSON الحالي</button>
+          <label class="secondary" style="padding:9px 14px;border-radius:10px;cursor:pointer;display:inline-block">
+            استيراد ملف JSON
+            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" onchange="importJSONFile(event)" />
+          </label>
+          <button onclick="importJSONFromBox()">تطبيق JSON من المربع</button>
+          <button class="secondary" onclick="resetStoredJSON()">حذف المحفوظ</button>
+        </div>
+        <textarea id="jsonBox" placeholder='{"questionsByCat":{"sahaba":[...]}}'></textarea>
+        <div class="notice" id="settingsNotice"></div>
+      </div>
+    </section>
+
+    <!-- 3. شاشة اختيار الفئات (تفتح مباشرة بعد الضغط على ابدأ اللعب) -->
+    <section id="screenCategories" class="screen">
+      <div class="top-bar">
+        <h2>اختيار الفئات (<span id="selectedCount">0</span> / 6)</h2>
         <div>
           <button class="secondary" onclick="showScreen('screenHome')">الرئيسية</button>
           <button class="gold" onclick="startGame()">بدء اللعب</button>
         </div>
       </div>
+
       <div class="panel">
         <h3>اختر 6 فئات فقط</h3>
         <div class="cats-grid" id="setupCatsGrid"></div>
         <div class="notice" id="setupNotice"></div>
       </div>
+
       <div class="panel two-col">
         <div><label>اسم الفريق الأول</label><input type="text" id="team1Input" value="الفريق الأول" /></div>
         <div><label>اسم الفريق الثاني</label><input type="text" id="team2Input" value="الفريق الثاني" /></div>
       </div>
+
       <div class="panel">
         <h3>اختر 3 مساعدات فقط (<span id="helpsCount">0</span> / 3)</h3>
         <div class="helps-grid" id="helpsGrid"></div>
       </div>
     </section>
 
+    <!-- 4. شاشة اللعب -->
     <section id="screenGame" class="screen">
       <div class="top-bar">
         <h2>لوحة وهاب — سين جيم</h2>
         <div>
-          <button class="secondary" onclick="showScreen('screenSetup')">تغيير الفئات</button>
+          <button class="secondary" onclick="goCategories()">تغيير الفئات</button>
           <button class="secondary" onclick="showScreen('screenHome')">الرئيسية</button>
         </div>
       </div>
       <div class="scoreboard" id="scoreboard"></div>
       <div class="board-grid" id="boardGrid"></div>
     </section>
+
     <div id="err"></div>
   </div>
 
+  <!-- نافذة السؤال -->
   <div class="modal" id="qModal">
     <div class="modal-box">
       <div class="top-bar">
@@ -142,6 +194,8 @@
   </div>
 
   <script>
+    const STORAGE_KEY = "wahab_game_json_v1";
+
     window.onerror = (msg, src, line) => {
       document.getElementById("err").textContent = `${msg} (${line})`;
     };
@@ -214,14 +268,110 @@
       document.getElementById(id).classList.add("active");
     }
 
-    function openSettingsInfo() {
-      document.getElementById("homeNotice").textContent = "الإعدادات داخل «ابدأ اللعب»: 6 فئات، أسماء الفرق، و3 مساعدات.";
+    function goSettings() {
+      copyJSONToBox();
+      document.getElementById("settingsNotice").textContent = "";
+      showScreen("screenSettings");
     }
 
-    function goSetup() {
+    function goCategories() {
       renderSetupCats();
       renderHelps();
-      showScreen("screenSetup");
+      showScreen("screenCategories");
+    }
+
+    function buildJSONPayload() {
+      return {
+        version: 1,
+        selectedCats: state.selectedCats,
+        selectedHelps: state.selectedHelps,
+        teams: state.teams.map(t => ({ name: t.name, score: t.score, usedHelps: t.usedHelps })),
+        questionsByCat: state.questionsByCat
+      };
+    }
+
+    function saveJSONToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(buildJSONPayload()));
+      } catch {}
+    }
+
+    function loadJSONFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        applyJSONData(JSON.parse(raw), false);
+      } catch {}
+    }
+
+    function applyJSONData(data, showMsg = true) {
+      if (!data || typeof data !== "object") throw new Error("صيغة JSON غير صالحة");
+      if (Array.isArray(data.selectedCats)) state.selectedCats = data.selectedCats.slice(0, 6);
+      if (Array.isArray(data.selectedHelps)) state.selectedHelps = data.selectedHelps.slice(0, 3);
+      if (Array.isArray(data.teams) && data.teams.length === 2) {
+        state.teams[0].name = data.teams[0].name || "الفريق الأول";
+        state.teams[1].name = data.teams[1].name || "الفريق الثاني";
+        state.teams[0].score = Number(data.teams[0].score) || 0;
+        state.teams[1].score = Number(data.teams[1].score) || 0;
+      }
+      if (data.questionsByCat && typeof data.questionsByCat === "object") {
+        state.questionsByCat = { ...state.questionsByCat, ...data.questionsByCat };
+      } else if (Array.isArray(data.questions) && data.categoryId) {
+        state.questionsByCat[data.categoryId] = data.questions;
+      }
+      saveJSONToStorage();
+      if (showMsg) {
+        document.getElementById("settingsNotice").textContent = "تم استيراد وحفظ JSON بنجاح.";
+      }
+    }
+
+    function copyJSONToBox() {
+      document.getElementById("jsonBox").value = JSON.stringify(buildJSONPayload(), null, 2);
+    }
+
+    function exportJSONFile() {
+      const blob = new Blob([JSON.stringify(buildJSONPayload(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wahab-game.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("settingsNotice").textContent = "تم تصدير wahab-game.json";
+    }
+
+    function importJSONFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          applyJSONData(parsed, true);
+          copyJSONToBox();
+        } catch (err) {
+          document.getElementById("settingsNotice").textContent = "خطأ في ملف JSON: " + err.message;
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function importJSONFromBox() {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonBox").value);
+        applyJSONData(parsed, true);
+      } catch (err) {
+        document.getElementById("settingsNotice").textContent = "خطأ في النص JSON: " + err.message;
+      }
+    }
+
+    function resetStoredJSON() {
+      localStorage.removeItem(STORAGE_KEY);
+      state.questionsByCat = {};
+      state.selectedCats = [];
+      state.selectedHelps = [];
+      copyJSONToBox();
+      document.getElementById("settingsNotice").textContent = "تم حذف البيانات المحفوظة.";
     }
 
     function renderSetupCats() {
@@ -245,6 +395,7 @@
             notice.textContent = "";
           }
           document.getElementById("selectedCount").textContent = state.selectedCats.length;
+          saveJSONToStorage();
           renderSetupCats();
         };
         grid.appendChild(box);
@@ -273,6 +424,7 @@
             notice.textContent = "";
           }
           document.getElementById("helpsCount").textContent = state.selectedHelps.length;
+          saveJSONToStorage();
           renderHelps();
         };
         grid.appendChild(chip);
@@ -298,6 +450,7 @@
 
     async function loadSelectedQuestions() {
       for (const catId of state.selectedCats) {
+        if (Array.isArray(state.questionsByCat[catId]) && state.questionsByCat[catId].length) continue;
         const cat = CATEGORIES.find(c => c.id === catId);
         try {
           const res = await fetch(`data/questions/${cat.file}`, { cache: "no-store" });
@@ -308,6 +461,7 @@
           state.questionsByCat[catId] = buildFallbackQuestions(cat);
         }
       }
+      saveJSONToStorage();
     }
 
     async function startGame() {
@@ -418,6 +572,7 @@
       if (state.doubleActive[teamIdx]) { pts *= 2; state.doubleActive[teamIdx] = false; }
       state.teams[teamIdx].score += pts;
       state.doneSlots.add(state.currentSlot.key);
+      saveJSONToStorage();
       closeModal();
       renderScoreboard();
       renderBoard();
@@ -428,6 +583,10 @@
       if (state.currentSlot) state.doneSlots.add(state.currentSlot.key);
       renderBoard();
     }
+
+    loadJSONFromStorage();
+    document.getElementById("team1Input").value = state.teams[0].name;
+    document.getElementById("team2Input").value = state.teams[1].name;
   </script>
 </body>
 </html>
