@@ -3,211 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> وهاب </title>
+  <title>لعبة وهاب — فحص</title>
   <style>
-    :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #f59e0b;
-      --start-bg: #10b981;
-      --start-text: #042f2e;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: var(--bg); color: var(--text); padding: 18px; }
-    .wrap { max-width: 1220px; margin: auto; }
-
-    /* إظهار شاشة واحدة فقط بشكل صارم */
-    .screen { display: none !important; }
-    .screen.active { display: block !important; }
-    .screen.home.active { display: flex !important; }
-
-    /* قائمة البداية المستقلة */
-    .home { min-height: 82vh; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
-    .home h1 { font-size: 42px; margin: 0; color: var(--gold); }
-    .home p { color: var(--muted); margin: 0 0 8px; }
-    .home-btn { width: 290px; padding: 16px 22px; font-size: 21px; font-weight: bold; border-radius: 14px; border: 0; cursor: pointer; font-family: inherit; }
-    .btn-start { background: var(--gold); color: #0b1120; }
-    .btn-settings { background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.15); }
-
-    .panel { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-    .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    button { background: #2563eb; color: #fff; border: 0; padding: 9px 14px; border-radius: 10px; cursor: pointer; font-family: inherit; margin: 2px; }
-    button:hover { opacity: .92; }
-    button.secondary { background: #334155; }
-    button.gold { background: var(--gold); color: #0b1120; font-weight: bold; }
-    button.used-btn { opacity: .35; text-decoration: line-through; }
-
-    /* زر بدء اللعب الكبير أسفل الفرق */
-    .start-footer {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      margin: 22px 0 32px;
-    }
-    .btn-launch-big {
-      width: 100%;
-      max-width: 460px;
-      padding: 18px 28px;
-      font-size: 25px;
-      font-weight: 900;
-      letter-spacing: .5px;
-      border-radius: 16px;
-      background: var(--start-bg);
-      color: var(--start-text);
-      box-shadow: 0 10px 28px rgba(16, 185, 129, .32);
-      border: 2px solid #6ee7b7;
-    }
-
-    /* الإعدادات (تصدير واستيراد JSON) */
-    .settings-box { max-width: 720px; margin: 28px auto; }
-    .json-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
-    textarea {
-      width: 100%;
-      min-height: 220px;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: 12px;
-      padding: 12px;
-      font-family: Consolas, monospace;
-      direction: ltr;
-      text-align: left;
-    }
-
-    /* اختيار الفئات */
-    .cats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-    .cat-box { background: var(--card); border: 2px solid transparent; border-radius: 14px; padding: 12px; text-align: center; cursor: pointer; }
-    .cat-box.selected { border-color: var(--gold); background: #172554; }
-    .cat-title { margin-top: 8px; font-weight: bold; font-size: 13px; }
-
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-    input[type="text"] { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15); background: var(--bg); color: var(--text); font-family: inherit; margin-top: 6px; font-size: 16px; }
-    .helps-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .help-chip { padding: 9px 13px; border-radius: 12px; background: var(--card); border: 2px solid transparent; cursor: pointer; }
-    .help-chip.selected { border-color: var(--accent); background: #0c4a6e; }
-
-    /* لوحة اللعب */
-    .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .team-card { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px; }
-    .team-head { display: flex; justify-content: space-between; align-items: center; }
-    .team-score { font-size: 26px; font-weight: bold; color: var(--gold); }
-    .team-helps { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
-
-    .board-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .board-cat { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px; }
-    .board-cat-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .pts-rows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .q-slot { background: var(--card); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px 8px; text-align: center; font-weight: bold; cursor: pointer; }
-    .q-slot.done { opacity: .35; cursor: not-allowed; }
-    .q-slot small { display: block; color: var(--muted); font-weight: normal; font-size: 11px; margin-top: 3px; }
-
-    /* نافذة السؤال */
-    .modal { position: fixed; inset: 0; background: rgba(2,6,23,.86); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
-    .modal.open { display: flex; }
-    .modal-box { width: 100%; max-width: 760px; background: var(--panel); border-radius: 18px; padding: 20px; max-height: 92vh; overflow: auto; border: 1px solid rgba(255,255,255,.12); }
-    .media-box { background: var(--bg); border-radius: 14px; padding: 14px; text-align: center; margin: 12px 0; }
-    .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .pair-grid img, .media-box img { max-width: 100%; max-height: 250px; border-radius: 10px; }
-    .blur-img { filter: blur(18px); transition: filter .3s; }
-    .answer-box { display: none; margin-top: 12px; background: rgba(22,163,74,.14); border: 1px solid rgba(22,163,74,.45); padding: 12px; border-radius: 12px; }
-    .answer-box.show { display: block; }
-    .notice { color: var(--gold); font-size: 15px; min-height: 22px; margin-top: 8px; text-align: center; font-weight: bold; }
-    #err { color: #f87171; font-size: 12px; direction: ltr; text-align: center; margin-top: 12px; }
+    * { box-sizing: border-box; pointer-events: auto; }
+    body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: #0b1120; color: #f8fafc; padding: 20px; }
+    .box { max-width: 520px; margin: 40px auto; text-align: center; }
+    h1 { color: #f59e0b; font-size: 38px; margin: 0 0 12px; }
+    button { display: block; width: 100%; padding: 16px; margin: 12px 0; font-size: 20px; font-weight: bold; border-radius: 14px; border: 0; cursor: pointer; font-family: inherit; touch-action: manipulation; }
+    .start { background: #f59e0b; color: #0b1120; }
+    .sec { background: #1e293b; color: #f8fafc; }
+    #status { margin-top: 16px; color: #38bdf8; font-size: 16px; min-height: 24px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-
-    <!-- 1. الشاشة الرئيسية المستقلة -->
-    <section id="screenHome" class="screen home active">
-      <h1>⚡  وهاب</h1>
-      <p> • 25 فئة • باركود تفاعلي</p>
-      <button class="home-btn btn-start" onclick="goCategories()">ابدأ اللعب</button>
-      <button class="home-btn btn-settings" onclick="goSettings()">الإعدادات</button>
-    </section>
-
-    <!-- 2. شاشة الإعدادات المستقلة (JSON تصدير واستيراد) -->
-    <section id="screenSettings" class="screen settings-box">
-      <div class="top-bar">
-        <h2>⚙️ الإعدادات (JSON)</h2>
-        <button class="secondary" onclick="showScreen('screenHome')">رجوع</button>
-      </div>
-      <div class="panel">
-        <p style="color:var(--muted);margin-top:0">تصدير واستيراد ملفات الأسئلة والإعدادات بصيغة JSON.</p>
-        <div class="json-actions">
-          <button class="gold" onclick="exportJSONFile()">تصدير ملف JSON</button>
-          <button onclick="copyJSONToBox()">عرض JSON الحالي</button>
-          <label class="secondary" style="padding:9px 14px;border-radius:10px;cursor:pointer;display:inline-block">
-            استيراد ملف JSON
-            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" onchange="importJSONFile(event)" />
-          </label>
-          <button onclick="importJSONFromBox()">تطبيق JSON من المربع</button>
-          <button class="secondary" onclick="resetStoredJSON()">حذف المحفوظ</button>
-        </div>
-        <textarea id="jsonBox" placeholder='{"questionsByCat":{"sahaba":[...]}}'></textarea>
-        <div class="notice" id="settingsNotice"></div>
-      </div>
-    </section>
-
-    <!-- 3. شاشة اختيار الفئات والفرق (زر بدء اللعب في الأسفل) -->
-    <section id="screenCategories" class="screen">
-      <div class="top-bar">
-        <h2>اختيار الفئات (<span id="selectedCount">0</span> / 6)</h2>
-        <button class="secondary" onclick="showScreen('screenHome')">الرئيسية</button>
-      </div>
-
-      <div class="panel">
-        <h3>اختر 6 فئات فقط</h3>
-        <div class="cats-grid" id="setupCatsGrid"></div>
-      </div>
-
-      <div class="panel two-col">
-        <div><label>اسم الفريق الأول</label><input type="text" id="team1Input" value="الفريق الأول" /></div>
-        <div><label>اسم الفريق الثاني</label><input type="text" id="team2Input" value="الفريق الثاني" /></div>
-      </div>
-
-      <div class="panel">
-        <h3>اختر 3 مساعدات فقط (<span id="helpsCount">0</span> / 3)</h3>
-        <div class="helps-grid" id="helpsGrid"></div>
-      </div>
-
-      <div class="start-footer">
-        <div class="notice" id="setupNotice"></div>
-        <button class="btn-launch-big" onclick="startGame()">🚀 بدء اللعب</button>
-      </div>
-    </section>
-
-    <!-- 4. شاشة اللعب -->
-    <section id="screenGame" class="screen">
-      <div class="top-bar">
-        <h2> وهاب — </h2>
-        <div>
-          <button class="secondary" onclick="goCategories()">تغيير الفئات</button>
-          <button class="secondary" onclick="showScreen('screenHome')">الرئيسية</button>
-        </div>
-      </div>
-      <div class="scoreboard" id="scoreboard"></div>
-      <div class="board-grid" id="boardGrid"></div>
-    </section>
-
-    <div id="err"></div>
+  <div class="box" id="homeView">
+    <h1>⚡ وهاب</h1>
+    <button type="button" class="start" id="btnStart">ابدأ اللعب</button>
+    <button type="button" class="sec" id="btnSettings">الإعدادات</button>
+    <div id="status">جاهز للضغط</div>
   </div>
+  <div class="box" id="panelView" style="display:none">
+    <h2 id="panelTitle"></h2>
+    <button type="button" class="sec" id="btnBack">رجوع</button>
+  </div>
+  <script>
+    const statusEl = document.getElementById("status");
+    const homeView = document.getElementById("homeView");
+    const panelView = document.getElementById("panelView");
+    const panelTitle = document.getElementById("panelTitle");
 
-  <!-- نافذة السؤال -->
-  <div class="modal" id="qModal">
-    <div class="modal-box">
-      <div class="top-bar">
-        <h3 id="mTitle" style="margin:0"></h3>
-        <button class="secondary" onclick="closeModal()">إغلاق</button>
-      </div>
-      <p id="mQuestion" style="font-size:18px;line-height:1.7"></p>
-      <div class="media-box" id="mMedia"></div>
-      <div>
-        <button onclick="toggleAnswer()">إظهار الجواب والشرح</button>
-        <button class="gold" id="awardT1" onclick="award(0)"></button>
-        <button class="gold" id="awardT2" onclick="award(1)"></button>
+    document.getElementById("btnStart").addEventListener("click", () => {
+      statusEl.textContent = "تم الضغط: ابدأ اللعب";
+      homeView.style.display = "none";
+      panelView.style.display = "block";
+      panelTitle.textContent = "شاشة اختيار الفئات (اللمس يعمل)";
+    });
+
+    document.getElementById("btnSettings").addEventListener("click", () => {
+      statusEl.textContent = "تم الضغط: الإعدادات";
+      homeView.style.display = "none";
+      panelView.style.display = "block";
+      panelTitle.textContent = "شاشة الإعدادات JSON (اللمس يعمل)";
+    });
+
+    document.getElementById("btnBack").addEventListener("click", () => {
+      panelView.style.display = "none";
+      homeView.style.display = "block";
+      statusEl.textContent = "رجعنا للرئيسية";
+    });
+  </script>
+</body>
+</html>
