@@ -2,900 +2,1110 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> وهاب </title>  
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>وهاب</title>
   <style>
-    html, body, button, input, select, textarea {
-  font-family: "Cairo", Tahoma, Arial, sans-serif !important;
-}
-
-.row-points button, .point-btn, .q-tile, .score-num {
-  font-variant-numeric: tabular-nums;
-}
-/* مربعات الفئات الهادئة + إيموجي كبير + اختيار داكن */
-#catsGrid, .cats-grid, .categories-grid, .cat-grid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)) !important;
-  gap: 14px !important;
-}
-
-#catsGrid button, .cats-grid button, .cat-grid button, .cat-btn, .cat-card {
-  aspect-ratio: 1 / 1 !important;
-  height: auto !important;
-  min-height: 120px !important;
-  border-radius: 14px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  padding: 12px 10px !important;
-  gap: 8px !important;
-  background: #1b2432 !important;
-  color: #e6edf5 !important;
-  border: 1px solid rgba(200, 169, 110, 0.25) !important;
-  box-shadow: none !important;
-}
-
-#catsGrid button span:first-child,
-#catsGrid button .emoji,
-.cat-btn .emoji,
-.cat-card .emoji {
-  font-size: 2.2rem !important;
-  line-height: 1.05 !important;
-}
-
-#catsGrid button.active, #catsGrid button.selected, #catsGrid button[aria-pressed="true"],
-.cat-btn.active, .cat-btn.selected, .cat-card.active, .cat-card.selected {
-  background: #0b0e14 !important;
-  border: 2px solid #c8a96e !important;
-  color: #f3e8d2 !important;
-}
-
-/* لوحة الست فئات: الفئة يمين (مكان الأصفر) والنقاط يسارها */
-.board-row, .cat-row, .question-row, .categories-board-row {
-  display: grid !important;
-  grid-template-columns: minmax(150px, 210px) repeat(6, minmax(64px, 1fr)) !important;
-  align-items: center !important;
-  gap: 8px !important;
-  direction: rtl !important;
-}
-
-.row-cat, .board-cat, .cat-label, .cat-header {
-  background: #232d3d !important;
-  color: #f3e8d2 !important;
-  border: 1px solid rgba(200, 169, 110, 0.5) !important;
-  border-radius: 11px !important;
-  padding: 12px 10px !important;
-  text-align: center !important;
-  font-weight: 700 !important;
-}
-
-.row-points, .points-group, .q-points, .board-points {
-  display: contents !important;
-}
-
-.row-points button, .points-group button, .point-btn, .q-tile {
-  min-height: 50px !important;
-  background: #151c27 !important;
-  color: #e6edf5 !important;
-  border: 1px solid rgba(148, 163, 184, 0.22) !important;
-  border-radius: 10px !important;
-  font-weight: 700 !important;
-} #10b981; --start-text: #042f2e;
+    :root {
+      --bg: #090d16;
+      --card: #131b2e;
+      --card-2: #1c263f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --t1: #f59e0b;
+      --t2: #14b8a6;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --purple: #a855f7;
+      --border: rgba(255,255,255,0.12);
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: var(--bg); color: var(--text); padding: 18px; }
-    .wrap { max-width: 1220px; margin: auto; }
-    .screen { display: none; }
-    .screen.active { display: block; }
-    .screen.home.active { display: flex; }
-    .home { min-height: 82vh; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
-    .home h1 { font-size: 42px; margin: 0; color: var(--gold); }
-    .home-btn { width: 290px; padding: 16px 22px; font-size: 21px; font-weight: bold; border-radius: 14px; border: 0; cursor: pointer; font-family: inherit; }
-    .btn-start { background: var(--gold); color: #0b1120; }
-    .btn-settings { background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.15); }
-    .panel { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-    .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    button { background: #2563eb; color: #fff; border: 0; padding: 9px 14px; border-radius: 10px; cursor: pointer; font-family: inherit; margin: 2px; }
-    button:hover { opacity: .92; }
-    button.secondary { background: #334155; }
-    button.gold { background: var(--gold); color: #0b1120; font-weight: bold; }
-    button.used-btn { opacity: .35; text-decoration: line-through; }
-    .start-footer { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 22px 0 32px; }
-    .btn-launch-big { width: 100%; max-width: 460px; padding: 18px 28px; font-size: 25px; font-weight: 900; border-radius: 16px; background: var(--start-bg); color: var(--start-text); border: 2px solid #6ee7b7; }
-    .cats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-    .cat-box { background: var(--card); border: 2px solid transparent; border-radius: 14px; padding: 12px; text-align: center; cursor: pointer; }
-    .cat-box.selected { border-color: var(--gold); background: #172554; }
-    .cat-title { margin-top: 8px; font-weight: bold; font-size: 13px; }
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-    input[type="text"] { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15); background: var(--bg); color: var(--text); font-family: inherit; margin-top: 6px; font-size: 16px; }
-    .helps-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .help-chip { padding: 9px 13px; border-radius: 12px; background: var(--card); border: 2px solid transparent; cursor: pointer; }
-    .help-chip.selected { border-color: var(--accent); background: #0c4a6e; }
-    .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .team-card { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px; }
-    .team-head { display: flex; justify-content: space-between; align-items: center; }
-    .team-score { font-size: 26px; font-weight: bold; color: var(--gold); }
-    .board-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .board-cat { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px; }
-    .board-cat-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .pts-rows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .q-slot { background: var(--card); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px 8px; text-align: center; font-weight: bold; cursor: pointer; }
-    .q-slot.done { opacity: .35; cursor: not-allowed; }
-    .q-slot small { display: block; color: var(--muted); font-weight: normal; font-size: 11px; margin-top: 3px; }
-    .modal { position: fixed; inset: 0; background: rgba(2,6,23,.88); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
-    .modal.open { display: flex; }
-    .modal-box { width: 100%; max-width: 760px; background: var(--panel); border-radius: 18px; padding: 20px; max-height: 92vh; overflow: auto; border: 1px solid rgba(255,255,255,.12); }
-    .media-box { background: var(--bg); border-radius: 14px; padding: 14px; text-align: center; margin: 12px 0; }
-    .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .pair-grid img, .media-box img { max-width: 100%; max-height: 250px; border-radius: 10px; }
-    .blur-img { filter: blur(18px); transition: filter .35s; }
-    .blur-img.clear { filter: blur(0); }
-    .answer-box { display: none; margin-top: 12px; background: rgba(22,163,74,.14); border: 1px solid rgba(22,163,74,.45); padding: 14px; border-radius: 12px; }
-    .answer-box.show { display: block; }
-    .answer-list { margin: 0; padding-right: 18px; line-height: 1.9; }
-    .missing-media { color: var(--gold); font-size: 14px; margin-top: 8px; }
-    textarea { width: 100%; min-height: 220px; background: var(--bg); color: var(--text); border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 12px; font-family: Consolas, monospace; direction: ltr; text-align: left; }
-    .notice { color: var(--gold); font-size: 15px; min-height: 22px; margin-top: 8px; text-align: center; font-weight: bold; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: transform 0.12s, filter 0.15s;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.12); }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.25; cursor: not-allowed; }
+    button.primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #60a5fa; }
+    button.success { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #4ade80; }
+    button.danger { background: linear-gradient(135deg, #dc2626, #b91c1c); border-color: #f87171; }
+    button.gold { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fcd34d; color: #090d16; font-weight: 900; }
+    button.t1-award { background: linear-gradient(135deg, #d97706, #b45309); border-color: #fcd34d; color: #fff; font-weight: 900; }
+    button.t2-award { background: linear-gradient(135deg, #0d9488, #0f766e); border-color: #5eead4; color: #fff; font-weight: 900; }
+
+    .hidden { display: none !important; }
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+    .home-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 70%);
+    }
+    .logo-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      box-shadow: 0 15px 35px rgba(245, 158, 11, 0.35);
+      margin-bottom: 18px;
+    }
+    .home-title { font-size: 3.2rem; font-weight: 900; margin: 0; color: #fff; }
+    .home-sub { color: var(--muted); font-size: 1.05rem; margin: 8px 0 32px; }
+    .home-actions { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 320px; }
+    .home-actions button { font-size: 1.2rem; padding: 16px; border-radius: 16px; }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+    .section-title { font-size: 1.25rem; font-weight: 800; margin: 0; }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    @media (min-width: 600px) {
+      .cat-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .cat-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-card.selected {
+      border-color: var(--t1);
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.2);
+    }
+    .cat-img {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: var(--card-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+    .cat-name { font-weight: 800; font-size: 0.95rem; line-height: 1.3; }
+    .cat-count {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 0.72rem;
+      background: rgba(0,0,0,0.45);
+      padding: 2px 7px;
+      border-radius: 99px;
+      color: var(--muted);
+    }
+
+    .teams-setup-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+    .team-input-group {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+    @media (min-width: 600px) {
+      .team-input-group { grid-template-columns: 1fr 1fr; }
+    }
+    .team-card-setup {
+      background: var(--card-2);
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .team-card-setup.t1 { border-right: 4px solid var(--t1); }
+    .team-card-setup.t2 { border-right: 4px solid var(--t2); }
+    .team-card-setup input {
+      width: 100%;
+      background: var(--bg);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .lifelines-toggle {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .perk-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    .game-header {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .score-panel {
+      background: var(--card-2);
+      padding: 10px;
+      border-radius: 12px;
+      text-align: center;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .score-panel.t1 { border-color: var(--t1); }
+    .score-panel.t2 { border-color: var(--t2); }
+    .sp-name { font-size: 0.95rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sp-pts-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 6px 0 8px;
+    }
+    .sp-pts { font-size: 1.55rem; font-weight: 900; min-width: 54px; }
+    .adj-btn {
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      font-weight: 900;
+    }
+    .sp-perks {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      flex-wrap: wrap;
+      min-height: 32px;
+      align-items: center;
+    }
+    .sp-perks button {
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.07);
+    }
+    .active-buff-badge {
+      font-size: 0.75rem;
+      background: var(--purple);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 99px;
+      margin-bottom: 4px;
+      display: inline-block;
+      font-weight: 800;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 650px) {
+      .board-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .board-cat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .board-cat-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 8px;
+      background: var(--card-2);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .board-teams-label {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .tier-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tier-row:last-child { margin-bottom: 0; }
+    .q-btn-t1 {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--t1);
+      color: #fde68a;
+      font-size: 1.15rem;
+      font-weight: 900;
+      padding: 14px 8px;
+    }
+    .q-btn-t2 {
+      background: rgba(20, 184, 166, 0.16);
+      border-color: var(--t2);
+      color: #99f6e4;
+      font-size: 1.15rem;
+      font-weight: 900;
+      padding: 14px 8px;
+    }
+
+    .question-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+      max-width: 750px;
+      margin: 0 auto;
+    }
+    .q-screen-top {
+      background: var(--card);
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    .timer-bar { height: 12px; background: var(--card-2); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .timer-fill { height: 100%; width: 100%; background: var(--ok); transition: width 0.25s linear; }
+    .q-screen-body {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 18px;
+      margin: 16px 0;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .q-display { font-size: 1.5rem; font-weight: 800; line-height: 1.65; margin: 0 0 18px; }
+    .a-display {
+      display: none;
+      width: 100%;
+      background: rgba(34, 197, 94, 0.15);
+      border: 2px solid var(--ok);
+      color: #86efac;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    .a-display.show { display: block; }
+    .q-screen-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .q-award-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <section id="screenHome" class="screen home active">
-      <h1>⚡ لعبة وهاب</h1>
-      <button type="button" class="home-btn btn-start" id="btnGoCats">ابدأ اللعب</button>
-      <button type="button" class="home-btn btn-settings" id="btnGoSettings">الإعدادات</button>
-    </section>
 
-    <section id="screenSettings" class="screen">
-      <div class="top-bar">
-        <h2>⚙️ الإعدادات (JSON)</h2>n,
-        <button type="buclass="secondary" id="btnBackSettings">رجوع</button>
-      </div>
-      <div class="panel">
-        <button type="button" class="gold" id="btnExport">تصدير JSON</button>
-        <button type="button" id="btnShowJson">عرض JSON</button>
-        <label class="secondary" style="padding:9px 14px;border-radius:10px;cursor:pointer;display:inline-block">tton" 
-          استيراد ملف JSON <input type="file" id="jsonFileInput" accept=".jsoapplication/json" style="display:none" />
-        </label>
-        <button type="button" id="btnApplyJson">تطبيق JSON</button>
-        <button type="button" class="secondary" id="btnResetJson">حذف المحفوظ</button>
-        <textarea id="jsonBox" style="margin-top:12px"></textarea>
-        <div class="notice" id="settingsNotice"></div>
-      </div>
-    </section>
+  <section id="homeScreen" class="home-screen">
+    <div class="logo-circle">🏆</div>
+    <h1 class="home-title">وهاب</h1>
+    <p class="home-sub">لعبة التحدي والمعلومات للديوانية</p>
+    <div class="home-actions">
+      <button type="button" class="gold" onclick="openSetupScreen()">🚀 ابدأ اللعب</button>
+      <button type="button" onclick="openSettingsModal()">⚙️ الإعدادات</button>
+    </div>
+  </section>
 
-    <section id="screenCategories" class="screen">
-      <div class="top-bar">
-        <h2>اختيار الفئات (<span id="selectedCount">0</span> / 6)</h2>
-        <button type="button" class="secondary" id="btnHomeFromCats">الرئيسية</button>
-      </div>
-      <div class="panel"><div class="cats-grid" id="setupCatsGrid"></div></div>
-      <div class="panel two-col">
-        <div><label>اسم الفريق الأول</label><input type="text" id="team1Input" value="الفريق الأول" /></div>
-        <div><label>اسم الفريق الثاني</label><input type="text" id="team2Input" value="الفريق الثاني" /></div>
-      </div>
-      <div class="panel"><div class="helps-grid" id="helpsGrid"></div></div>
-      <div class="start-footer">
-        <div class="notice" id="setupNotice"></div>
-        <button type="button" class="btn-launch-big" id="btnStartGame">🚀 بدء اللعب</button>
-      </div>
-    </section>
+  <section id="setupScreen" class="container hidden">
+    <div class="top-bar">
+      <button type="button" onclick="goHomeScreen()" style="padding:8px 12px;">🏠 الرئيسية</button>
+      <h2 class="section-title">اختر الفئات (<span id="selCount">6</span>/6)</h2>
+      <button type="button" onclick="pickRandomCats()" style="padding:8px 12px;">🎲 عشوائي</button>
+    </div>
 
-    <section id="screenGame" class="screen">
-      <div class="top-bar">
-        <h2>لوحة وهاب</h2>
-        <div>
-          <button type="button" class="secondary" id="btnChangeCats">تغيير الفئات</button>
-          <button type="button" class="secondary" id="btnHomeFromGame">الرئيسية</button>
+    <div class="cat-grid" id="catGrid"></div>
+
+    <div class="teams-setup-box">
+      <h3 style="margin:0 0 6px; font-size:1.1rem;">👥 أسماء الأفرقة</h3>
+      <div class="team-input-group">
+        <div class="team-card-setup t1">
+          <label style="font-size:0.85rem; color:var(--t1); font-weight:700;">الفريق الأول</label>
+          <input type="text" id="t1Input" value="الفريق الأول" placeholder="اكتب اسم الفريق الأول" />
+        </div>
+        <div class="team-card-setup t2">
+          <label style="font-size:0.85rem; color:var(--t2); font-weight:700;">الفريق الثاني</label>
+          <input type="text" id="t2Input" value="الفريق الثاني" placeholder="اكتب اسم الفريق الثاني" />
         </div>
       </div>
-      <div class="scoreboard" id="scoreboard"></div>
-      <div class="board-grid" id="boardGrid"></div>
-    </section>
-  </div>
 
-  <div class="modal" id="qModal">
+      <h3 style="margin:14px 0 4px; font-size:1.05rem;">⚡ وسائل المساعدة (مرة واحدة لكل فريق)</h3>
+      <div class="lifelines-toggle">
+        <label class="perk-pill"><input type="checkbox" id="perkDouble" checked /> دبل النقاط ⚡</label>
+        <label class="perk-pill"><input type="checkbox" id="perkSteal" checked /> سرقة السؤال 🥷</label>
+        <label class="perk-pill"><input type="checkbox" id="perkSwap" checked /> تبديل السؤال 🔄</label>
+      </div>
+
+      <button type="button" class="success" onclick="launchGame()" style="width:100%; margin-top:18px; padding:16px; font-size:1.2rem;">
+        🎮 انطلاق اللعبة
+      </button>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="container hidden">
+    <div class="game-header">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-weight:900; font-size:1.2rem; color:var(--t1);">🏆 وهاب</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" onclick="openSetupScreen()" style="padding:6px 10px; font-size:0.8rem;">الفئات</button>
+          <button type="button" onclick="openSettingsModal()" style="padding:6px 10px; font-size:0.8rem;">⚙️</button>
+          <button type="button" class="primary" onclick="endGameModal()" style="padding:6px 10px; font-size:0.8rem;">إنهاء</button>
+        </div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score-panel t1">
+          <div>
+            <div class="sp-name" id="t1NameDisplay">الفريق الأول</div>
+            <div id="t1BuffBadge"></div>
+            <div class="sp-pts-row">
+              <button type="button" class="adj-btn" onclick="adjustPoints(1, 100)">+100</button>
+              <div class="sp-pts" id="t1ScoreDisplay">0</div>
+              <button type="button" class="adj-btn" onclick="adjustPoints(1, -100)">-100</button>
+            </div>
+          </div>
+          <div class="sp-perks" id="t1PerksArea"></div>
+        </div>
+
+        <div class="score-panel t2">
+          <div>
+            <div class="sp-name" id="t2NameDisplay">الفريق الثاني</div>
+            <div id="t2BuffBadge"></div>
+            <div class="sp-pts-row">
+              <button type="button" class="adj-btn" onclick="adjustPoints(2, 100)">+100</button>
+              <div class="sp-pts" id="t2ScoreDisplay">0</div>
+              <button type="button" class="adj-btn" onclick="adjustPoints(2, -100)">-100</button>
+            </div>
+          </div>
+          <div class="sp-perks" id="t2PerksArea"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="board-grid" id="boardGrid"></div>
+  </section>
+
+  <section id="questionScreen" class="question-screen hidden">
+    <div class="q-screen-top">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong id="qMeta" style="font-size:0.95rem; color:var(--text);"></strong>
+        <span id="timerLabel" style="font-size:1.25rem; font-weight:900; color:var(--t1);">60s</span>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+    </div>
+
+    <div class="q-screen-body">
+      <div class="q-display" id="qText"></div>
+      <div class="a-display" id="aText"></div>
+    </div>
+
+    <div class="q-screen-footer">
+      <button type="button" onclick="toggleAnswerBox()" style="width:100%; padding:15px; font-size:1.05rem;">👁️ إظهار الجواب</button>
+      <button type="button" id="swapInQBtn" onclick="swapCurrentQuestion()" style="width:100%; padding:12px; font-size:0.95rem; background:rgba(168,85,247,0.2); border-color:var(--purple);">🔄 تبديل السؤال</button>
+
+      <div style="text-align:center; font-size:0.85rem; color:var(--muted); margin-top:4px;">من جاوب صح؟ اختر الفريق لاحتساب النقاط:</div>
+      <div class="q-award-row">
+        <button type="button" class="t1-award" id="awardT1Btn" onclick="finishQuestion(1)" style="padding:15px 8px; font-size:1rem;">✅ الفريق الأول</button>
+        <button type="button" class="t2-award" id="awardT2Btn" onclick="finishQuestion(2)" style="padding:15px 8px; font-size:1rem;">✅ الفريق الثاني</button>
+      </div>
+      <button type="button" class="danger" onclick="finishQuestion(0)" style="width:100%; padding:13px;">❌ محد جاوب / رجوع للوحة</button>
+    </div>
+  </section>
+
+  <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
-      <div class="top-bar">
-        <h3 id="mTitle" style="margin:0"></h3>
-        <button type="button" class="secondary" id="btnCloseModal">إغلاق</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="margin:0;">⚙️ الإعدادات وإدارة الأسئلة</h3>
+        <button type="button" onclick="closeSettingsModal()" style="padding:6px 12px;">✕</button>
       </div>
-      <p id="mQuestion" style="font-size:18px;line-height:1.7"></p>
-      <div class="media-box" id="mMedia"></div>
-      <div>
-        <button type="button" id="btnToggleAns">إظهار الإجابة</button>
-        <button type="button" class="gold" id="awardT1"></button>
-        <button type="button" class="gold" id="awardT2"></button>
-        <button type="button" class="secondary" id="btnNoPts">بدون نقاط</button>
-      </div>
-      <div class="answer-box" id="mAnswerBox">
-        <ul class="answer-list" id="mAnswerList"></ul>
-        <div id="mRevealMedia" style="margin-top:10px;text-align:center"></div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--card-2); padding:12px; border-radius:12px;">
+          <span>⏱️ وقت السؤال (بالثواني)</span>
+          <select id="timerSetting" style="background:var(--bg); color:#fff; padding:8px; border-radius:8px; border:1px solid var(--border);">
+            <option value="30">30 ثانية</option>
+            <option value="45">45 ثانية</option>
+            <option value="60" selected>60 ثانية</option>
+            <option value="90">90 ثانية</option>
+          </select>
+        </div>
+        <button type="button" id="soundToggleBtn" onclick="toggleSoundBtn()">🔊 المؤثرات الصوتية: مفعلة</button>
+        <button type="button" onclick="document.getElementById('jsonFile').click()">📥 استيراد ملف أسئلة إضافي (JSON)</button>
+        <input type="file" id="jsonFile" accept=".json" class="hidden" onchange="handleImportJson(event)" />
+        <button type="button" onclick="handleExportJson()">📤 تصدير الأسئلة الحالية (JSON)</button>
+        <button type="button" class="danger" onclick="handleResetHist()">🗑️ تصفير سجل الأسئلة المستخدمة</button>
       </div>
     </div>
   </div>
 
-    <script>
-(() => {
-  const STORAGE_KEY = "wahab_game_json_v5";
-  const DEFAULT_CATS = [
-    { id: "sahaba", name: "الصحابة والصحابيات", icon: "🕌", color: "#0f766e" },
-    { id: "letters", name: "حروف", icon: "🔤", color: "#3b82f6" },
-    { id: "history", name: "التاريخ", icon: "📜", color: "#b45309" },
-    { id: "geo", name: "الجغرافيا", icon: "🌍", color: "#0284c7" },
-    { id: "science", name: "العلوم", icon: "🔬", color: "#7c3aed" },
-    { id: "riddles", name: "ألغاز", icon: "🧩", color: "#db2777" },
-    { id: "poetry", name: "الشعر والأدب", icon: "✍️", color: "#4f46e5" },
-    { id: "sports", name: "الرياضة", icon: "⚽", color: "#16a34a" }
-  ];
-
-  const state = {
-    cats: [...DEFAULT_CATS],
-    selectedIds: [],
-    questions: [],
-    scores: [0, 0],
-    usedKeys: new Set(),
-    activeQ: null
-  };
-
-  const showScreen = (id) => {
-    document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-    const el = document.getElementById(id);
-    if (el) el.classList.add("active");
-  };
-
-const normalizeBank = (raw) => {
-  if (!raw) return [];
-  if (Array.isArray(raw)) return raw;
-  if (Array.isArray(raw.questions)) return raw.questions;
- const out = [];
-  const cats = raw.categories;
-  const collect = (catName, node) => {
-    if (!node) return;
-    if (Array.isArray(node)) {
-      node.forEach((q) => {
-        if (q && typeof q === "object") out.push({ category: catName, ...q });
-      });
-      return;
-    }
-    if (typeof node === "object") {
-      const label = node.name || node.title || node.label || catName;
-      if (Array.isArray(node.questions)) collect(label, node.questions);
-      if (Array.isArray(node.items)) collect(label, node.items);
-      Object.entries(node).forEach(([k, v]) => {
-        if (!["questions", "items", "name", "title", "label"].includes(k)) {
-          if (Array.isArray(v) || (v && typeof v === "object")) collect(label, v);
-        }
-      });
-    }
-  };
-  if (Array.isArray(cats)) {
-    cats.forEach((c, i) => collect(c?.name || c?.title || c?.category || `فئة ${i + 1}`, c));
-    return out;
-  }
-  const sourceObj = (cats && typeof cats === "object") ? cats : raw;
-  Object.entries(sourceObj).forEach(([cat, val]) => collect(cat, val));
-  return out;
-};
-
-  const loadStoredJson = () => {
-    const box = document.getElementById("jsonBox");
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      if (box) box.value = saved;
-      try {
-        state.questions = normalizeBank(JSON.parse(saved));
-      } catch (_) {}
-    }
-  };
-
-  const tryAutoFetchBanks = async () => {
-    if (state.questions.length) return;
-    const candidates = [
-  "questions_1600.json",
-  "questions_updated.json",
-  "./questions_1600.json",
-  "./questions_updated.json",
-  "data/questions.json"
-];
-    for (const path of candidates) {
-      try {
-        const res = await fetch(path, { cache: "no-store" });
-        if (!res.ok) continue;
-        const data = await res.json();
-        const list = normalizeBank(data);
-        if (list.length) {
-          state.questions = list;
-          const notice = document.getElementById("setupNotice");
-          if (notice) notice.textContent = `تم تحميل ${list.length} سؤال من ${path}`;
-          break;
-        }
-      } catch (_) {}
-    }
-  };
-
-  const renderCatsGrid = () => {
-    const grid = document.getElementById("setupCatsGrid");
-    const counter = document.getElementById("selectedCount");
-    if (!grid) return;
-
-    const bankCats = [...new Set(state.questions.map((q) => q.category || q.cat).filter(Boolean))];
-    const list = bankCats.length
-      ? bankCats.map((name, i) => ({
-          id: name,
-          name,
-          icon: DEFAULT_CATS[i % DEFAULT_CATS.length].icon,
-          color: DEFAULT_CATS[i % DEFAULT_CATS.length].color
-        }))
-      : DEFAULT_CATS;
-
-    state.cats = list;
-    grid.innerHTML = "";
-
-    list.forEach((cat) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      const active = state.selectedIds.includes(cat.id);
-      btn.className = "cat-card" + (active ? " selected active" : "");
-      btn.style.borderColor = active ? cat.color : "";
-      btn.innerHTML = `<span>${cat.icon}</span><strong>${cat.name}</strong>`;
-      btn.addEventListener("click", () => {
-        if (active) {
-          state.selectedIds = state.selectedIds.filter((x) => x !== cat.id);
-        } else {
-          if (state.selectedIds.length >= 6) return;
-          state.selectedIds.push(cat.id);
-        }
-        renderCatsGrid();
-      });
-      grid.appendChild(btn);
-    });
-
-    if (counter) counter.textContent = String(state.selectedIds.length);
-  };
-
-  const renderScoreboard = () => {
-    const board = document.getElementById("scoreboard");
-    if (!board) return;
-    const t1 = (document.getElementById("team1Input")?.value || "الفريق الأول").trim();
-    const t2 = (document.getElementById("team2Input")?.value || "الفريق الثاني").trim();
-    board.innerHTML = `
-      <div class="score-card"><span>${t1}</span><strong>${state.scores[0]}</strong></div>
-      <div class="score-card"><span>${t2}</span><strong>${state.scores[1]}</strong></div>
-    `;
-  };
-
-  const pickQuestion = (catId, pts) => {
-    const pool = state.questions.filter((q) => {
-      const c = q.category || q.cat || catId;
-      const p = Number(q.points || q.value || 200);
-      return (c === catId || state.cats.length === DEFAULT_CATS.length) && p === pts;
-    });
-    if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
-    const anyCat = state.questions.filter((q) => (q.category || q.cat) === catId);
-    if (anyCat.length) return anyCat[Math.floor(Math.random() * anyCat.length)];
-    return {
-      question: `سؤال تجريبي في فئة (${catId}) بقيمة ${pts} نقطة — أضف أسئلتك من الإعدادات أو JSON.`,
-      answer: "الإجابة التجريبية"
-    };
-  };
-
-  const openModal = (cat, pts, key) => {
-    const modal = document.getElementById("qModal");
-    const q = pickQuestion(cat.id, pts);
-    state.activeQ = { key, pts };
-
-    const title = document.getElementById("mTitle");
-    const qEl = document.getElementById("mQuestion");
-    const ansBox = document.getElementById("mAnswerBox");
-    const ansList = document.getElementById("mAnswerList");
-
-    if (title) title.textContent = `${cat.name} — ${pts}`;
-    if (qEl) qEl.textContent = q.question || q.q || "";
-    if (ansList) {
-      const answers = Array.isArray(q.answers) ? q.answers : [q.answer || q.a || "—"];
-      ansList.innerHTML = answers.map((x) => `<li>${x}</li>`).join("");
-    }
-    if (ansBox) ansBox.style.display = "none";
-
-    const t1 = (document.getElementById("team1Input")?.value || "الفريق الأول").trim();
-    const t2 = (document.getElementById("team2Input")?.value || "الفريق الثاني").trim();
-    const b1 = document.getElementById("awardT1");
-    const b2 = document.getElementById("awardT2");
-    if (b1) b1.textContent = `+${pts} ${t1}`;
-    if (b2) b2.textContent = `+${pts} ${t2}`;
-
-    if (modal) modal.classList.add("open", "active");
-  };
-
-  const closeModal = () => {
-    const modal = document.getElementById("qModal");
-    if (modal) modal.classList.remove("open", "active");
-    state.activeQ = null;
-  };
-
-  const renderBoard = () => {
-    const grid = document.getElementById("boardGrid");
-    if (!grid) return;
-    renderScoreboard();
-
-    const chosenIds = state.selectedIds.length ? state.selectedIds : state.cats.slice(0, 6).map((c) => c.id);
-    const chosenCats = chosenIds.slice(0, 6).map((id) => state.cats.find((c) => c.id === id) || { id, name: id, color: "#0f766e" });
-    const tiers = [200, 200, 400, 400, 600, 600];
-
-    grid.innerHTML = "";
-    chosenCats.forEach((cat) => {
-      const col = document.createElement("div");
-      col.className = "board-col";
-      const head = document.createElement("div");
-      head.className = "board-cat";
-      head.style.background = cat.color || "#0f766e";
-      head.textContent = cat.name;
-      col.appendChild(head);
-
-      tiers.forEach((pts, idx) => {
-        const key = `${cat.id}_${idx}`;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "q-tile" + (state.usedKeys.has(key) ? " used" : "");
-        btn.textContent = String(pts);
-        btn.disabled = state.usedKeys.has(key);
-        btn.addEventListener("click", () => openModal(cat, pts, key));
-        col.appendChild(btn);
-      });
-
-      grid.appendChild(col);
-    });
-  };
-
-  const bindEvents = () => {
-    const on = (id, fn) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener("click", fn);
-    };
-
-    on("btnGoCats", () => {
-      renderCatsGrid();
-      showScreen("screenCategories");
-    });
-    on("btnGoSettings", () => showScreen("screenSettings"));
-    on("btnBackSettings", () => showScreen("screenHome"));
-    on("btnHomeFromCats", () => showScreen("screenHome"));
-    on("btnChangeCats", () => {
-      renderCatsGrid();
-      showScreen("screenCategories");
-    });
-    on("btnHomeFromGame", () => showScreen("screenHome"));
-
-    on("btnStartGame", () => {
-      state.scores = [0, 0];
-      state.usedKeys.clear();
-      renderBoard();
-      showScreen("screenGame");
-    });
-
-    on("btnApplyJson", () => {
-      const box = document.getElementById("jsonBox");
-      const notice = document.getElementById("settingsNotice");
-      try {
-        const parsed = JSON.parse(box?.value || "[]");
-        state.questions = normalizeBank(parsed);
-        localStorage.setItem(STORAGE_KEY, box.value);
-        if (notice) notice.textContent = `تم حفظ ${state.questions.length} سؤال بنجاح.`;
-        renderCatsGrid();
-      } catch (e) {
-        if (notice) notice.textContent = `خطأ في JSON: ${e.message}`;
-      }
-    });
-
-    on("btnResetJson", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      const box = document.getElementById("jsonBox");
-      const notice = document.getElementById("settingsNotice");
-      if (box) box.value = "";
-      if (notice) notice.textContent = "تم حذف المحفوظ.";
-    });
-
-    const fileInput = document.getElementById("jsonFileInput");
-    fileInput?.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const text = await file.text();
-      const box = document.getElementById("jsonBox");
-      if (box) box.value = text;
-      document.getElementById("btnApplyJson")?.click();
-    });
-
-    on("btnToggleAns", () => {
-      const ansBox = document.getElementById("mAnswerBox");
-      if (ansBox) ansBox.style.display = ansBox.style.display === "none" ? "block" : "none";
-    });
-
-    const finishQuestion = (teamIdx) => {
-      if (state.activeQ) {
-        if (teamIdx === 0 || teamIdx === 1) state.scores[teamIdx] += state.activeQ.pts;
-        state.usedKeys.add(state.activeQ.key);
-      }
-      closeModal();
-      renderBoard();
-    };
-
-    on("awardT1", () => finishQuestion(0));
-    on("awardT2", () => finishQuestion(1));
-    on("btnNoPts", () => finishQuestion(null));
-    on("btnCloseModal", closeModal);
-  };
-
-  const init = async () => {
-    bindEvents();
-    loadStoredJson();
-    await tryAutoFetchBanks();
-    renderCatsGrid();
-  };
-
-  if (document.readyState === "loading") {
-    window.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-})();
-</script>
-  }})();
-  </script>
+  <div class="modal-backdrop" id="winnerModal">
+    <div class="modal-box" style="text-align:center;">
+      <div style="font-size:3.5rem; margin-bottom:10px;">🏆</div>
+      <h2 id="winnerHeadline" style="color:var(--t1); margin:0 0 8px;"></h2>
+      <p id="winnerDetails" style="color:var(--muted); font-size:1.1rem; margin-bottom:20px;"></p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" onclick="document.getElementById('winnerModal').classList.remove('open')">إغلاق</button>
+        <button type="button" class="success" onclick="location.reload()">جولة جديدة</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    (() => {
-      const style = document.createElement("style");
-      style.id = "wahab-board-override";
-      style.textContent = `
-        #catsGrid button, .cats-grid button, .cat-grid button, .categories-grid button, .cat-btn, .cat-card {
-          gap: 8px !important;
-        }
-        #catsGrid button [class*="emoji"], #catsGrid button .icon, #catsGrid button span:first-child,
-        .cat-btn .emoji, .cat-card .emoji, .category-btn .emoji {
-          font-size: clamp(2.2rem, 3.6vw, 3.2rem) !important;
-          line-height: 1.05 !important;
-        }
+    const CATEGORIES = [
+      { name: "القرآن الكريم", icon: "📖" },
+      { name: "الصحابة", icon: "🕌" },
+      { name: "السيرة النبوية", icon: "🌙" },
+      { name: "السيارات", icon: "🏎️" },
+      { name: "ميكانيك السيارات", icon: "🔧" },
+      { name: "كرة القدم", icon: "⚽" },
+      { name: "الرياضات العالمية", icon: "🏅" },
+      { name: "الألغاز", icon: "🧩" },
+      { name: "الأمثال والحكم", icon: "📜" },
+      { name: "الشعر النبطي", icon: "✒️" },
+      { name: "التاريخ الإسلامي", icon: "⚔️" },
+      { name: "الجغرافيا", icon: "🌍" },
+      { name: "عواصم ومعالم", icon: "🗼" },
+      { name: "مسلسل عربي", icon: "📺" },
+      { name: "فلم أجنبي", icon: "🎬" },
+      { name: "علوم عامة", icon: "🔬" },
+      { name: "الفضاء والفلك", icon: "🚀" },
+      { name: "الألعاب الإلكترونية", icon: "🎮" },
+      { name: "التقنية والبرمجة", icon: "💻" },
+      { name: "الطبخ والمأكولات", icon: "🍲" },
+      { name: "الحيوانات", icon: "🦁" },
+      { name: "الثقافة العامة", icon: "💡" }
+    ];
 
-        .board, .board-grid, .categories-board, #boardGrid {
-          display: grid !important;
-          grid-template-columns: repeat(3, minmax(270px, 1fr)) !important;
-          gap: 16px !important;
-          direction: rtl !important;
-        }
-        .board-row, .cat-row, .question-row, .board-card, .cat-block {
-          display: grid !important;
-          grid-template-columns: 76px minmax(118px, 1fr) 76px !important;
-          grid-template-rows: repeat(3, 54px) !important;
-          grid-template-areas:
-            "r200 cat l200"
-            "r400 cat l400"
-            "r600 cat l600" !important;
-          gap: 8px !important;
-          align-items: stretch !important;
-          background: #121924 !important;
-          border: 1px solid rgba(200, 169, 110, 0.35) !important;
-          border-radius: 16px !important;
-          padding: 10px !important;
-        }
-        .row-cat, .board-cat, .cat-label, .cat-header {
-          grid-area: cat !important;
-          display: flex !important;
-          flex-direction: column !important;
-          align-items: center !important;
-          justify-content: center !important;
-          gap: 6px !important;
-          background: #1c2636 !important;
-          color: #f3e8d2 !important;
-          border: 1px solid rgba(200, 169, 110, 0.55) !important;
-          border-radius: 12px !important;
-          padding: 10px 8px !important;
-          text-align: center !important;
-          font-weight: 800 !important;
-        }
-        .row-points, .points-group, .q-points, .board-points {
-          display: contents !important;
-        }
-        .row-points button:nth-child(1), .board-card .q-tile:nth-child(1) { grid-area: r200 !important; }
-        .row-points button:nth-child(2), .board-card .q-tile:nth-child(2) { grid-area: r400 !important; }
-        .row-points button:nth-child(3), .board-card .q-tile:nth-child(3) { grid-area: r600 !important; }
-        .row-points button:nth-child(4), .board-card .q-tile:nth-child(4) { grid-area: l200 !important; }
-        .row-points button:nth-child(5), .board-card .q-tile:nth-child(5) { grid-area: l400 !important; }
-        .row-points button:nth-child(6), .board-card .q-tile:nth-child(6) { grid-area: l600 !important; }
+    const TIERS = [200, 400, 600];
+    const STORAGE_KEY = "wahab_used_v10";
 
-        .board-row button, .cat-row button, .point-btn, .q-tile {
-          background: #223045 !important;
-          color: #eef2f7 !important;
-          border: 1px solid rgba(200, 169, 110, 0.28) !important;
-          border-radius: 10px !important;
-          font-weight: 800 !important;
-          font-variant-numeric: tabular-nums !important;
-        }
-        @media (max-width: 980px) {
-          .board, .board-grid, .categories-board, #boardGrid {
-            grid-template-columns: repeat(2, minmax(260px, 1fr)) !important;
-          }
-        }
-        @media (max-width: 640px) {
-          .board, .board-grid, .categories-board, #boardGrid {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `;
-      document.head.appendChild(style);
-    })();
-  </script>
-<style id="wahab-modal-static">
-  #qModal.modal.open .modal-box,
-  .modal.open .modal-box {
-    background: #ffffff !important;
-    color: #0f172a !important;
-    opacity: 1 !important;
-    border-radius: 16px !important;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
-    animation: none !important;
-    transition: none !important;
-  }
-  #qModal.modal.open .modal-box :is(h1,h2,h3,h4,p,span,div,label):not(button):not(button *) {
-    color: #0f172a !important;
-  }
-</style>
-<style id="wahab-timer-and-board">
-  #wahab-q-timer {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-weight: 800;
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
-    background: #0f172a;
-    color: #ffffff;
-    margin: 0 8px 8px 0;
-  }
-  #wahab-q-timer.danger {
-    background: #dc2626;
-  }
-  .wahab-cat-box {
-    display: grid;
-    grid-template-columns: 76px 1fr 76px;
-    grid-template-rows: repeat(3, 44px);
-    gap: 8px;
-    align-items: center;
-    padding: 12px;
-    border-radius: 14px;
-    background: rgba(15, 23, 42, 0.06);
-  }
-  .wahab-cat-center {
-    grid-column: 2;
-    grid-row: 1 / 4;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font-weight: 800;
-    text-align: center;
-  }
-  .w-r200 { grid-column: 3; grid-row: 1; }
-  .w-r400 { grid-column: 3; grid-row: 2; }
-  .w-r600 { grid-column: 3; grid-row: 3; }
-  .w-l200 { grid-column: 1; grid-row: 1; }
-  .w-l400 { grid-column: 1; grid-row: 2; }
-  .w-l600 { grid-column: 1; grid-row: 3; }
-</style>
-<script id="wahab-timer-teams-board">
-(() => {
-  let timerId = null;
-  let left = 60;
-  let lastKey = "";
-  let answerShown = false;
+    let QUESTIONS = [
+      { id: "q1", cat: "القرآن الكريم", points: 200, q: "ما أطول سورة في القرآن الكريم؟", a: "سورة البقرة" },
+      { id: "q2", cat: "القرآن الكريم", points: 200, q: "ما السورة التي تسمى قلب القرآن؟", a: "سورة يس" },
+      { id: "q3", cat: "القرآن الكريم", points: 400, q: "ما السورة التي تخلو تماماً من حرف الميم؟", a: "سورة الكوثر" },
+      { id: "q4", cat: "القرآن الكريم", points: 400, q: "كم عدد السجدات في القرآن الكريم؟", a: "15 سجدة" },
+      { id: "q5", cat: "القرآن الكريم", points: 600, q: "ما السورة التي ذُكر فيها لفظ الجلالة (الله) في كل آية من آياتها؟", a: "سورة المجادلة" },
+      { id: "q6", cat: "القرآن الكريم", points: 600, q: "من هو الصحابي الوحيد الذي ذُكر اسمه صراحة في القرآن الكريم؟", a: "زيد بن حارثة رضي الله عنه" },
 
-  const EMOJIS = {
-    "بدون نقاط": "✍️",
-    "الصحابة والصحابيات": "🕌",
-    "حروف": "🔤",
-    "ولا كلمة": "🤐",
-    "أيام العرب والتاريخ": "⚔️",
-    "الشعر النبطي": "🪶",
-    "جغرافيا العالم": "🌍"
-  };
+      { id: "s1", cat: "الصحابة", points: 200, q: "من هو الصحابي الملقب بسيف الله المسلول؟", a: "خالد بن الوليد رضي الله عنه" },
+      { id: "s2", cat: "الصحابة", points: 200, q: "من هو أول مؤذن في الإسلام؟", a: "بلال بن رباح رضي الله عنه" },
+      { id: "s3", cat: "الصحابة", points: 400, q: "من هو الصحابي الملقب بأمين هذه الأمة؟", a: "أبو عبيدة عامر بن الجراح رضي الله عنه" },
+      { id: "s4", cat: "الصحابة", points: 400, q: "من هو الصحابي الذي اهتز لموته عرش الرحمن؟", a: "سعد بن معاذ رضي الله عنه" },
+      { id: "s5", cat: "الصحابة", points: 600, q: "من هو الصحابي الملقب بترجمان القرآن؟", a: "عبد الله بن عباس رضي الله عنهما" },
+      { id: "s6", cat: "الصحابة", points: 600, q: "من هو صاحب سر رسول الله ﷺ؟", a: "حذيفة بن اليمان رضي الله عنه" },
 
-  const isTeamBtn = (el) => {
-    const t = (el.textContent || "").replace(/\s+/g, " ").trim();
-    return /الفريق\s*(الأول|الثاني)/.test(t) || /^\+\d+/.test(t);
-  };
-  const isRevealBtn = (el) => (el.textContent || "").includes("إظهار الإجابة");
+      { id: "seerah_1", cat: "السيرة النبوية", points: 200, q: "ما اسم الناقة التي هاجر عليها النبي ﷺ إلى المدينة؟", a: "القصواء" },
+      { id: "seerah_2", cat: "السيرة النبوية", points: 200, q: "في أي عام هجري وقعت غزوة بدر الكبرى؟", a: "السنة الثانية للهجرة" },
+      { id: "seerah_3", cat: "السيرة النبوية", points: 400, q: "من هو دليل النبي ﷺ وأبي بكر الصديق في طريق الهجرة؟", a: "عبد الله بن أريقط" },
+      { id: "seerah_4", cat: "السيرة النبوية", points: 400, q: "كم سنة استمرت الدعوة السرية في مكة المكرمة؟", a: "3 سنوات" },
+      { id: "seerah_5", cat: "السيرة النبوية", points: 600, q: "من هو الصحابي الذي أشار على النبي ﷺ بحفر الخندق في غزوة الأحزاب؟", a: "سلمان الفارسي رضي الله عنه" },
+      { id: "seerah_6", cat: "السيرة النبوية", points: 600, q: "في أي سنة هجرية فُتحت مكة المكرمة؟", a: "السنة الثامنة للهجرة" },
 
-  const syncButtons = (box) => {
-    box.querySelectorAll("button").forEach((btn) => {
-      if (isTeamBtn(btn)) btn.style.display = answerShown ? "" : "none";
-    });
-  };
+      { id: "c1", cat: "السيارات", points: 200, q: "أي شركة يابانية تصنع طراز لاند كروزر؟", a: "تويوتا" },
+      { id: "c2", cat: "السيارات", points: 200, q: "ما الدولة التي تأسست فيها شركة بورش؟", a: "ألمانيا" },
+      { id: "c3", cat: "السيارات", points: 400, q: "ماذا يرمز شعار الحلقات الأربع في سيارات أودي؟", a: "اتحاد أربع شركات سيارات ألمانية" },
+      { id: "c4", cat: "السيارات", points: 400, q: "أي شركة تملك علامة لكزس الفاخرة؟", a: "تويوتا" },
+      { id: "c5", cat: "السيارات", points: 600, q: "ما أول طراز أنتجته شركة لامبورغيني؟", a: "لامبورغيني 350 GT" },
+      { id: "c6", cat: "السيارات", points: 600, q: "ما أول سيارة إنتاجية تتجاوز سرعة 400 كم/ساعة رسمياً؟", a: "بوغاتي فيرون" },
 
-  const cleanTitle = (raw) => {
-    const t = (raw || "")
-      .replace(/(?:200|400|600)+/g, " ")
-      .replace(/نقاط/g, " ")
-      .replace(/⏱\s*\d+s/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    return t || "فئة";
-  };
+      { id: "mech_1", cat: "ميكانيك السيارات", points: 200, q: "ما وظيفة الرديتر (Radiator) في السيارة؟", a: "تبريد سائل المحرك ومنع ارتفاع حرارته" },
+      { id: "mech_2", cat: "ميكانيك السيارات", points: 200, q: "ما القطعة المسؤولة عن شحن بطارية السيارة أثناء عمل المحرك؟", a: "الدينامو (المولد الكهربائي)" },
+      { id: "mech_3", cat: "ميكانيك السيارات", points: 400, q: "ماذا يعني اختصار ABS في أنظمة السيارات؟", a: "نظام منع انغلاق المكابح" },
+      { id: "mech_4", cat: "ميكانيك السيارات", points: 400, q: "ما وظيفة البواجي (شمعات الاحتراق) في محرك البنزين؟", a: "إصدار شرارة كهربائية لإشعال خليط الهواء والوقود" },
+      { id: "mech_5", cat: "ميكانيك السيارات", points: 600, q: "ما الفرق الأساسي بين التيربو والسوبر تشارجر؟", a: "التيربو يعمل بغازات العادم، والسوبر تشارجر يعمل بسير المحرك" },
+      { id: "mech_6", cat: "ميكانيك السيارات", points: 600, q: "ما وظيفة حساس الأكسجين (O2 Sensor) في العادم؟", a: "قياس نسبة الأكسجين لضبط خليط الوقود والهواء" },
 
-  const pickEmoji = (title) => {
-    const found = Object.keys(EMOJIS).find((k) => title.includes(k));
-    return found ? EMOJIS[found] : "✨";
-  };
+      { id: "f1", cat: "كرة القدم", points: 200, q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب؟", a: "11 لاعباً" },
+      { id: "f2", cat: "كرة القدم", points: 200, q: "أي منتخب فاز بكأس العالم 2022؟", a: "الأرجنتين" },
+      { id: "f3", cat: "كرة القدم", points: 400, q: "من هو الهداف التاريخي لدوري أبطال أوروبا؟", a: "كريستيانو رونالدو" },
+      { id: "f4", cat: "كرة القدم", points: 400, q: "أي منتخب فاز بكأس العالم 5 مرات؟", a: "البرازيل" },
+      { id: "f5", cat: "كرة القدم", points: 600, q: "في أي عام وأين أقيمت أول بطولة لكأس العالم؟", a: "1930 في الأوروغواي" },
+      { id: "f6", cat: "كرة القدم", points: 600, q: "من فاز بكأس العالم كلاعب وكمدرب وكقائد للمنتخب؟", a: "فرانز بيكنباور" },
 
-  const layoutBoard = () => {
-    const root = document.querySelector("#board, .board, main, .game-board") || document.body;
+      { id: "sport_1", cat: "الرياضات العالمية", points: 200, q: "كم عدد اللاعبين في فريق كرة السلة الأساسي داخل الملعب؟", a: "5 لاعبين" },
+      { id: "sport_2", cat: "الرياضات العالمية", points: 200, q: "في أي رياضة يُستخدم مصطلح (إيس - Ace)؟", a: "التنس الأرضي" },
+      { id: "sport_3", cat: "الرياضات العالمية", points: 400, q: "كم تبلغ مسافة سباق الماراثون الأولمبي بالكيلومترات؟", a: "42.195 كيلومتر" },
+      { id: "sport_4", cat: "الرياضات العالمية", points: 400, q: "من هو العداء الجامايكي صاحب الرقم القياسي العالمي في سباق 100 متر؟", a: "يوسين بولت" },
+      { id: "sport_5", cat: "الرياضات العالمية", points: 600, q: "ما اسم الكأس التي تُمنح للفائز ببطولة دوري هوكي الجليد (NHL)؟", a: "كأس ستانلي" },
+      { id: "sport_6", cat: "الرياضات العالمية", points: 600, q: "كم عدد الحفر في ملعب الغولف القياسي؟", a: "18 حفرة" },
 
-    const candidates = [...root.querySelectorAll("div, section")].filter((el) => {
-      if (el.closest("#qModal") || el.closest(".wahab-cat-box")) return false;
-      if (el.dataset.wahabDone === "1") return false;
-      const btns = [...el.children].filter((c) => c.tagName === "BUTTON");
-      if (btns.length !== 6) return false;
-      const vals = btns.map((b) => (b.textContent || "").trim());
-      return (
-        vals.filter((v) => v === "200").length === 2 &&
-        vals.filter((v) => v === "400").length === 2 &&
-        vals.filter((v) => v === "600").length === 2
-      );
-    });
+      { id: "p1", cat: "الألغاز", points: 200, q: "ما الشيء الذي كلما أخذت منه كبر؟", a: "الحفرة" },
+      { id: "p2", cat: "الألغاز", points: 200, q: "يمشي ويقف وليس له أرجل، فما هو؟", a: "الساعة" },
+      { id: "p3", cat: "الألغاز", points: 400, q: "له أسنان ولا يعض، فما هو؟", a: "المشط" },
+      { id: "p4", cat: "الألغاز", points: 400, q: "يكتب ولا يقرأ، فما هو؟", a: "القلم" },
+      { id: "p5", cat: "الألغاز", points: 600, q: "يسير بلا رجلين ولا يدخل إلا بالأذنين؟", a: "الصوت" },
+      { id: "p6", cat: "الألغاز", points: 600, q: "ما الشيء الذي إذا غليته جمد؟", a: "البيض" },
 
-    candidates.forEach((row) => {
-      const parent = row.parentElement;
-      if (!parent) return;
+      { id: "m1", cat: "الأمثال والحكم", points: 200, q: "أكمل المثل: (اللي ما يعرف الصقر...)", a: "يشويه" },
+      { id: "m2", cat: "الأمثال والحكم", points: 200, q: "أكمل المثل: (مد رجولك على قد...)", a: "لحافك" },
+      { id: "m3", cat: "الأمثال والحكم", points: 400, q: "أكمل المثل: (من طلع من داره...)", a: "قل مقداره" },
+      { id: "m4", cat: "الأمثال والحكم", points: 400, q: "ما معنى: (حشرٍ مع الناس عيد)؟", a: "مشاركة الجماعة تخفف المشقة" },
+      { id: "m5", cat: "الأمثال والحكم", points: 600, q: "أكمل المثل: (وافق شنٌّ...)", a: "طبقة" },
+      { id: "m6", cat: "الأمثال والحكم", points: 600, q: "متى يقال: (رجع بخفّي حنين)؟", a: "عند العودة بالخيبة والفشل" },
 
-      const labelEl = [...parent.children].find(
-        (c) => c !== row && c.tagName !== "BUTTON" && !c.classList.contains("wahab-cat-box")
-      );
-      const title = cleanTitle(labelEl ? labelEl.textContent : "");
-      const emoji = pickEmoji(title);
-      if (labelEl) labelEl.style.display = "none";
+      { id: "nab_1", cat: "الشعر النبطي", points: 200, q: "ما المقصود بـ (صدر البيت) و(عجزه) في القصيدة؟", a: "الصدر هو الشطر الأول والعجز هو الشطر الثاني" },
+      { id: "nab_2", cat: "الشعر النبطي", points: 200, q: "ماذا يُسمى الشاعر الذي يرتجل الشعر فوراً في المحاورة؟", a: "شاعر قلطة أو محاورة" },
+      { id: "nab_3", cat: "الشعر النبطي", points: 400, q: "من هو الشاعر الكويتي الملقب بشاعر الكويت وصاحب ديوان (عبرات)؟", a: "فهد العسكر" },
+      { id: "nab_4", cat: "الشعر النبطي", points: 400, q: "ما المقصود بـ (المجاراة) في الشعر النبطي؟", a: "رد شاعر على قصيدة شاعر آخر بنفس الوزن والقافية" },
+      { id: "nab_5", cat: "الشعر النبطي", points: 600, q: "ما الاسم الذي يطلق على القصيدة النبطية المكونة من 3 أبيات فقط؟", a: "المثلوثة" },
+      { id: "nab_6", cat: "الشعر النبطي", points: 600, q: "من قائل: (يا الله يا اللي ما يخيب الرجاء فيه / يا عالمٍ بالسر واللي خفينا)؟", a: "بداح العنقري" },
 
-      const btns = [...row.children].filter((c) => c.tagName === "BUTTON");
-      const byVal = { 200: [], 400: [], 600: [] };
-      btns.forEach((b) => {
-        const v = Number((b.textContent || "").trim());
-        if (byVal[v]) byVal[v].push(b);
-      });
+      { id: "hist_1", cat: "التاريخ الإسلامي", points: 200, q: "من هو أول الخلفاء الراشدين؟", a: "أبو بكر الصديق رضي الله عنه" },
+      { id: "hist_2", cat: "التاريخ الإسلامي", points: 200, q: "ما هي عاصمة الدولة الأموية؟", a: "دمشق" },
+      { id: "hist_3", cat: "التاريخ الإسلامي", points: 400, q: "من هو القائد المسلم الذي فتح بلاد الأندلس؟", a: "طارق بن زياد" },
+      { id: "hist_4", cat: "التاريخ الإسلامي", points: 400, q: "في أي معركة انتصر المسلمون بقيادة صلاح الدين على الصليبيين عام 1187م؟", a: "معركة حطين" },
+      { id: "hist_5", cat: "التاريخ الإسلامي", points: 600, q: "من هو الخليفة العباسي الذي أسس مكتبة بيت الحكمة في بغداد؟", a: "هارون الرشيد" },
+      { id: "hist_6", cat: "التاريخ الإسلامي", points: 600, q: "من هو القائد المسلم الذي أوقف زحف المغول في معركة عين جالوت؟", a: "سيف الدين قطز" },
 
-      const box = document.createElement("div");
-      box.className = "wahab-cat-box";
-      box.dataset.wahabDone = "1";
-      box.style.cssText =
-        "display:grid;grid-template-columns:88px 1fr 88px;grid-template-rows:repeat(3,44px);gap:8px;align-items:center;padding:12px;border-radius:14px;background:rgba(15,23,42,0.06);margin-bottom:12px;";
+      { id: "geo_1", cat: "الجغرافيا", points: 200, q: "ما هي أكبر قارة في العالم من حيث المساحة؟", a: "قارة آسيا" },
+      { id: "geo_2", cat: "الجغرافيا", points: 200, q: "ما هو أطول نهر في العالم؟", a: "نهر النيل" },
+      { id: "geo_3", cat: "الجغرافيا", points: 400, q: "ما اسم المضيق الذي يفصل بين قارتي آسيا وأمريكا الشمالية؟", a: "مضيق بيرنغ" },
+      { id: "geo_4", cat: "الجغرافيا", points: 400, q: "ما هي أكبر صحراء رملية متصلة في العالم؟", a: "صحراء الربع الخالي" },
+      { id: "geo_5", cat: "الجغرافيا", points: 600, q: "ما هي الدولة التي تمتلك أكبر عدد من الجزر في العالم؟", a: "السويد" },
+      { id: "geo_6", cat: "الجغرافيا", points: 600, q: "ما هو أعمق خندق محيطي في العالم؟", a: "خندق ماريانا" },
 
-      const center = document.createElement("div");
-      center.className = "wahab-cat-center";
-      center.style.cssText =
-        "grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;text-align:center;line-height:1.25;";
-      center.innerHTML = `<span style="font-size:20px">${emoji}</span><span>${title}</span>`;
-      box.appendChild(center);
+      { id: "cap_1", cat: "عواصم ومعالم", points: 200, q: "ما هي عاصمة المملكة العربية السعودية؟", a: "الرياض" },
+      { id: "cap_2", cat: "عواصم ومعالم", points: 200, q: "في أي دولة يقع برج إيفل؟", a: "فرنسا" },
+      { id: "cap_3", cat: "عواصم ومعالم", points: 400, q: "ما هي عاصمة أستراليا؟", a: "كانبرا" },
+      { id: "cap_4", cat: "عواصم ومعالم", points: 400, q: "في أي دولة يقع ضريح تاج محل الشهير؟", a: "الهند" },
+      { id: "cap_5", cat: "عواصم ومعالم", points: 600, q: "ما هي عاصمة كندا؟", a: "أوتاوا" },
+      { id: "cap_6", cat: "عواصم ومعالم", points: 600, q: "في أي دولة يقع معبد أنغكور وات الأثري؟", a: "كمبوديا" },
 
-      const place = (btn, col, rowNum) => {
-        if (!btn) return;
-        btn.style.gridColumn = String(col);
-        btn.style.gridRow = String(rowNum);
-        btn.style.width = "100%";
-        box.appendChild(btn);
-      };
+      { id: "tv_1", cat: "مسلسل عربي", points: 200, q: "من هو بطل المسلسل الكويتي الشهير (درب الزلق) بدور حسين بن عاقول؟", a: "عبد الحسين عبد الرضا" },
+      { id: "tv_2", cat: "مسلسل عربي", points: 200, q: "ما اسم القرية التي تدور فيها أحداث مسلسل (باب الحارة)؟", a: "حارة الضبع" },
+      { id: "tv_3", cat: "مسلسل عربي", points: 400, q: "من جسد شخصية (أبو شهاب) في مسلسل باب الحارة؟", a: "سامر المصري" },
+      { id: "tv_4", cat: "مسلسل عربي", points: 400, q: "من هما بطلا المسلسل الكوميدي السعودي الشهير (طاش ما طاش)؟", a: "ناصر القصبي وعبد الله السدحان" },
+      { id: "tv_5", cat: "مسلسل عربي", points: 600, q: "من هو مؤلف المسلسل الكويتي الخالد (خالتي قماشة)؟", a: "طارق عثمان" },
+      { id: "tv_6", cat: "مسلسل عربي", points: 600, q: "في أي مسلسل تاريخي جسد سلوم حداد شخصية (الزير سالم)؟", a: "مسلسل الزير سالم" },
 
-      place(byVal[200][0], 3, 1);
-      place(byVal[400][0], 3, 2);
-      place(byVal[600][0], 3, 3);
+      { id: "mov_1", cat: "فلم أجنبي", points: 200, q: "ما اسم السفينة الشهيرة في فيلم Titanic؟", a: "تيتانيك" },
+      { id: "mov_2", cat: "فلم أجنبي", points: 200, q: "من هو البطل الخارق الذي يرتدي بدلة حمراء وذهبية واسمه توني ستارك؟", a: "آيرون مان (الرجل الحديدي)" },
+      { id: "mov_3", cat: "فلم أجنبي", points: 400, q: "ما اسم سلسلة الأفلام التي تدور حول حديقة ديناصورات مستنسخة؟", a: "الحديقة الجوراسية (Jurassic Park)" },
+      { id: "mov_4", cat: "فلم أجنبي", points: 400, q: "من هو الممثل الذي أدى شخصية القرصان (جاك سبارو)؟", a: "جوني ديب" },
+      { id: "mov_5", cat: "فلم أجنبي", points: 600, q: "من هو مخرج فيلم (Inception) و(Interstellar)؟", a: "كريستوفر نولان" },
+      { id: "mov_6", cat: "فلم أجنبي", points: 600, q: "ما اسم الشخصية الرئيسية في فيلم (The Godfather) التي أداها مارلون براندو؟", a: "فيتو كورليوني" },
 
-      place(byVal[200][1], 1, 1);
-      place(byVal[400][1], 1, 2);
-      place(byVal[600][1], 1, 3);
+      { id: "sci_1", cat: "علوم عامة", points: 200, q: "ما هو الغاز الذي تتنفسه الكائنات الحية وتحتاجه للبقاء؟", a: "الأكسجين" },
+      { id: "sci_2", cat: "علوم عامة", points: 200, q: "كم درجة غليان الماء النقي عند مستوى سطح البحر؟", a: "100 درجة مئوية" },
+      { id: "sci_3", cat: "علوم عامة", points: 400, q: "ما هو الرمز الكيميائي للذهب في الجدول الدوري؟", a: "Au" },
+      { id: "sci_4", cat: "علوم عامة", points: 400, q: "ما هو العضو المسؤول عن ضخ الدم في جسم الإنسان؟", a: "القلب" },
+      { id: "sci_5", cat: "علوم عامة", points: 600, q: "ما هو أصلب معدن طبيعي موجود على وجه الأرض؟", a: "الألماس" },
+      { id: "sci_6", cat: "علوم عامة", points: 600, q: "كم عدد عظام جسم الإنسان البالغ؟", a: "206 عظمة" },
 
-      row.replaceWith(box);
-    });
-  };
+      { id: "spc_1", cat: "الفضاء والفلك", points: 200, q: "ما هو أقرب كوكب إلى الشمس؟", a: "عطارد" },
+      { id: "spc_2", cat: "الفضاء والفلك", points: 200, q: "ما هو أكبر كوكب في المجموعة الشمسية؟", a: "المشتري" },
+      { id: "spc_3", cat: "الفضاء والفلك", points: 400, q: "ما اسم المجرة التي يقع فيها كوكب الأرض؟", a: "مجرة درب التبانة" },
+      { id: "spc_4", cat: "الفضاء والفلك", points: 400, q: "من هو أول إنسان صعد إلى الفضاء الخارجي؟", a: "يوري غاغارين" },
+      { id: "spc_5", cat: "الفضاء والفلك", points: 600, q: "ما هو الكوكب الذي يُعرف بالكوكب الأحمر؟", a: "المريخ" },
+      { id: "spc_6", cat: "الفضاء والفلك", points: 600, q: "كم يستغرق ضوء الشمس للوصول إلى كوكب الأرض تقريباً؟", a: "8 دقائق و20 ثانية" },
 
-  const paintBadge = (badge) => {
-    badge.style.setProperty("position", "relative", "important");
-    badge.style.setProperty("z-index", "50", "important");
-    badge.style.setProperty("display", "inline-flex", "important");
-    badge.style.setProperty("align-items", "center", "important");
-    badge.style.setProperty("gap", "6px", "important");
-    badge.style.setProperty("padding", "6px 14px", "important");
-    badge.style.setProperty("border-radius", "999px", "important");
-    badge.style.setProperty("font-weight", "800", "important");
-    badge.style.setProperty("font-size", "15px", "important");
-    badge.style.setProperty("direction", "ltr", "important");
-    badge.style.setProperty("unicode-bidi", "isolate", "important");
-    badge.style.setProperty("color", "#ffffff", "important");
-    badge.style.setProperty("background", left <= 10 ? "#dc2626" : "#0f172a", "important");
-    badge.style.setProperty("margin", "0 0 10px 0", "important");
-  };
+      { id: "gam_1", cat: "الألعاب الإلكترونية", points: 200, q: "ما اسم السباك الإيطالي الشهير الذي يُعد رمز شركة نينتندو؟", a: "سوبر ماريو" },
+      { id: "gam_2", cat: "الألعاب الإلكترونية", points: 200, q: "ما اسم لعبة البقاء الشهيرة التي يقفز فيها 100 لاعب من حافلة طائرة؟", a: "فورتنايت (Fortnite)" },
+      { id: "gam_3", cat: "الألعاب الإلكترونية", points: 400, q: "ما هي اللعبة الأكثر مبيعاً في التاريخ وتعتمد على البناء بالمكعبات؟", a: "ماينكرافت (Minecraft)" },
+      { id: "gam_4", cat: "الألعاب الإلكترونية", points: 400, q: "ما اسم بطل سلسلة ألعاب (God of War)؟", a: "كريتوس (Kratos)" },
+      { id: "gam_5", cat: "الألعاب الإلكترونية", points: 600, q: "في أي عام صدر جهاز بلاي ستيشن 1 لأول مرة في اليابان؟", a: "عام 1994" },
+      { id: "gam_6", cat: "الألعاب الإلكترونية", points: 600, q: "ما اسم الشركة المطورة لسلسلة ألعاب (GTA)؟", a: "روكستار جيمز (Rockstar Games)" },
 
-  const tick = () => {
-    layoutBoard();
+      { id: "tech_1", cat: "التقنية والبرمجة", points: 200, q: "من هو مؤسس شركة مايكروسوفت؟", a: "بيل غيتس" },
+      { id: "tech_2", cat: "التقنية والبرمجة", points: 200, q: "ماذا يعني اختصار Wi-Fi؟", a: "شبكة الاتصال اللاسلكي" },
+      { id: "tech_3", cat: "التقنية والبرمجة", points: 400, q: "ما هي لغة البرمجة التي تحمل اسم نوع من الأفاعي؟", a: "بايثون (Python)" },
+      { id: "tech_4", cat: "التقنية والبرمجة", points: 400, q: "كم بايت يوجد في الكيلوبايت الواحد؟", a: "1024 بايت" },
+      { id: "tech_5", cat: "التقنية والبرمجة", points: 600, q: "من هو مخترع شبكة الويب العالمية (World Wide Web)؟", a: "تيم بيرنرز لي" },
+      { id: "tech_6", cat: "التقنية والبرمجة", points: 600, q: "ماذا يعني اختصار CPU في الحاسوب؟", a: "وحدة المعالجة المركزية" },
 
-    const modal = document.querySelector("#qModal");
-    const box = modal?.querySelector(".modal-box");
-    const isOpen = modal && (modal.classList.contains("open") || getComputedStyle(modal).display !== "none");
+      { id: "food_1", cat: "الطبخ والمأكولات", points: 200, q: "ما هو المكون الأساسي في طبق (الحمص) الشامي؟", a: "الحمص المسلوق والطحينة" },
+      { id: "food_2", cat: "الطبخ والمأكولات", points: 200, q: "ما هي الدولة التي تشتهر بابتكار طبق البيتزا والباستا؟", a: "إيطاليا" },
+      { id: "food_3", cat: "الطبخ والمأكولات", points: 400, q: "ما هو أغلى نوع من التوابل في العالم ويُعرف بالذهب الأحمر؟", a: "الزعفران" },
+      { id: "food_4", cat: "الطبخ والمأكولات", points: 400, q: "ما هو الطبق الوطني الشعبي الأشهر في الكويت؟", a: "المجبوس" },
+      { id: "food_5", cat: "الطبخ والمأكولات", points: 600, q: "من أي فاكهة تُصنع صلصة (الجواكامولي) المكسيكية؟", a: "الأفوكادو" },
+      { id: "food_6", cat: "الطبخ والمأكولات", points: 600, q: "ما اسم الجبن الإيطالي المستخدم في تحضير حلوى التيراميسو؟", a: "جبن الماسكاربوني" },
 
-    if (!isOpen || !box) {
-      clearInterval(timerId);
-      timerId = null;
-      lastKey = "";
-      answerShown = false;
-      return;
+      { id: "ani_1", cat: "الحيوانات", points: 200, q: "ما هو أسرع حيوان بري في العالم؟", a: "الفهد (الشيتا)" },
+      { id: "ani_2", cat: "الحيوانات", points: 200, q: "ما هو الحيوان الذي يُلقب بسفينة الصحراء؟", a: "الجمل" },
+      { id: "ani_3", cat: "الحيوانات", points: 400, q: "ما هو أكبر حيوان على وجه الأرض؟", a: "الحوت الأزرق" },
+      { id: "ani_4", cat: "الحيوانات", points: 400, q: "كم عدد قلوب الأخطبوط؟", a: "3 قلوب" },
+      { id: "ani_5", cat: "الحيوانات", points: 600, q: "ما هو الطائر الوحيد الذي يستطيع الطيران إلى الخلف؟", a: "طائر الطنان" },
+      { id: "ani_6", cat: "الحيوانات", points: 600, q: "ما هو الحيوان الثديي الوحيد القادر على الطيران الحقيقي؟", a: "الخفاش" },
+
+      { id: "gen_1", cat: "الثقافة العامة", points: 200, q: "كم عدد ألوان قوس قزح؟", a: "7 ألوان" },
+      { id: "gen_2", cat: "الثقافة العامة", points: 200, q: "كم يوماً في السنة الكبيسة؟", a: "366 يوماً" },
+      { id: "gen_3", cat: "الثقافة العامة", points: 400, q: "ما هي العملة الرسمية لدولة اليابان؟", a: "الين الياباني" },
+      { id: "gen_4", cat: "الثقافة العامة", points: 400, q: "كم عدد حلقات العلم الأولمبي؟", a: "5 حلقات" },
+      { id: "gen_5", cat: "الثقافة العامة", points: 600, q: "ما هي اللغة الرسمية في البرازيل؟", a: "اللغة البرتغالية" },
+      { id: "gen_6", cat: "الثقافة العامة", points: 600, q: "من هو مخترع المصباح الكهربائي العملي؟", a: "توماس إديسون" }
+    ];
+
+    var state = {
+      selectedCats: ["القرآن الكريم", "الصحابة", "السيارات", "كرة القدم", "الألغاز", "الأمثال والحكم"],
+      scores: { 1: 0, 2: 0 },
+      doubleUsed: { 1: false, 2: false },
+      doubleActive: { 1: false, 2: false },
+      stealUsed: { 1: false, 2: false },
+      stealActiveFor: null,
+      swapUsed: { 1: false, 2: false },
+      swapPendingFor: null,
+      usedSlots: new Set(),
+      activeQ: null,
+      timerId: null,
+      timeLeft: 60,
+      soundOn: true
+    };
+
+    var audioCtx = null;
+    function playBeep(freq, type, dur) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
     }
 
-    let badge = box.querySelector("#wahab-q-timer");
-    if (!badge) {
-      badge = document.createElement("div");
-      badge.id = "wahab-q-timer";
-      box.prepend(badge);
-    }
-
-    const headerText = (box.textContent || "")
-      .replace(/⏱\s*\d+s/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 90);
-
-    if (headerText && headerText !== lastKey) {
-      lastKey = headerText;
-      left = 60;
-      answerShown = false;
-      clearInterval(timerId);
-
-      const render = () => {
-        badge.textContent = `⏱ ${left}s`;
-        paintBadge(badge);
-      };
-      render();
-
-      timerId = setInterval(() => {
-        left = Math.max(0, left - 1);
-        render();
-        if (left === 0) clearInterval(timerId);
-      }, 1000);
-    } else {
-      paintBadge(badge);
-    }
-
-    syncButtons(box);
-    const qBody = [...box.querySelectorAll("p, div")].find((el) =>
-      /سؤال\s+.+?\s+رقم\s+\d+/.test(el.textContent || "")
-    );
-    if (qBody && !qBody.dataset.tagged) {
-      qBody.dataset.tagged = "1";
-      qBody.insertAdjacentHTML(
-        "beforebegin",
-        `<div style="color:#b45309;font-weight:700;margin-bottom:6px;">⚠️ سؤال تجريبي (يحتاج استبدال من ملف JSON)</div>`
-      );
-    }
-  };
-
-  document.addEventListener(
-    "click",
-    (e) => {
-      const btn = e.target.closest("button");
-      if (!btn) return;
-      if (isRevealBtn(btn)) {
-        answerShown = true;
-        const box = btn.closest(".modal-box") || document.querySelector("#qModal .modal-box");
-        if (box) syncButtons(box);
+    function showScreen(id) {
+      var screens = ["homeScreen", "setupScreen", "gameScreen", "questionScreen"];
+      for (var i = 0; i < screens.length; i++) {
+        document.getElementById(screens[i]).classList.add("hidden");
       }
-    },
-    true
-  );
+      document.getElementById(id).classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
 
-  setInterval(tick, 300);
-})();
-</script>
+    function goHomeScreen() { showScreen("homeScreen"); }
+    function openSetupScreen() { renderCategories(); showScreen("setupScreen"); }
+    function openSettingsModal() { document.getElementById("settingsModal").classList.add("open"); }
+    function closeSettingsModal() { document.getElementById("settingsModal").classList.remove("open"); }
+
+    function getUsedIds() {
+      try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")); }
+      catch (e) { return new Set(); }
+    }
+
+    function saveUsedId(id) {
+      var set = getUsedIds();
+      set.add(id);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+    }
+
+    function renderCategories() {
+      var grid = document.getElementById("catGrid");
+      grid.innerHTML = "";
+      document.getElementById("selCount").textContent = state.selectedCats.length;
+      var used = getUsedIds();
+
+      CATEGORIES.forEach(function(c) {
+        var isSel = state.selectedCats.indexOf(c.name) !== -1;
+        var count = QUESTIONS.filter(function(q) {
+          return q.cat === c.name && TIERS.indexOf(q.points) !== -1 && !used.has(q.id);
+        }).length;
+
+        var card = document.createElement("div");
+        card.className = "cat-card" + (isSel ? " selected" : "");
+        card.innerHTML = '<span class="cat-count">' + count + '</span><div class="cat-img">' + c.icon + '</div><div class="cat-name">' + c.name + '</div>';
+        card.onclick = function() {
+          if (isSel) {
+            state.selectedCats = state.selectedCats.filter(function(x) { return x !== c.name; });
+          } else {
+            if (state.selectedCats.length >= 6) {
+              alert("الحد الأقصى هو 6 فئات");
+              return;
+            }
+            state.selectedCats.push(c.name);
+          }
+          renderCategories();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function pickRandomCats() {
+      var shuffled = CATEGORIES.slice().sort(function() { return Math.random() - 0.5; });
+      state.selectedCats = shuffled.slice(0, 6).map(function(c) { return c.name; });
+      renderCategories();
+    }
+
+    function launchGame() {
+      if (state.selectedCats.length === 0) {
+        alert("اختر فئة واحدة على الأقل!");
+        return;
+      }
+      var t1Name = document.getElementById("t1Input").value || "الفريق الأول";
+      var t2Name = document.getElementById("t2Input").value || "الفريق الثاني";
+      document.getElementById("t1NameDisplay").textContent = t1Name;
+      document.getElementById("t2NameDisplay").textContent = t2Name;
+      document.getElementById("awardT1Btn").textContent = "✅ " + t1Name;
+      document.getElementById("awardT2Btn").textContent = "✅ " + t2Name;
+      renderPerks();
+      renderBoard();
+      showScreen("gameScreen");
+    }
+
+    function adjustPoints(team, delta) {
+      state.scores[team] += delta;
+      document.getElementById("t" + team + "ScoreDisplay").textContent = state.scores[team];
+    }
+
+    function renderPerks() {
+      var useDouble = document.getElementById("perkDouble").checked;
+      var useSteal = document.getElementById("perkSteal").checked;
+      var useSwap = document.getElementById("perkSwap").checked;
+
+      [1, 2].forEach(function(t) {
+        var area = document.getElementById("t" + t + "PerksArea");
+        var badgeArea = document.getElementById("t" + t + "BuffBadge");
+        area.innerHTML = "";
+        badgeArea.innerHTML = "";
+
+        if (state.doubleActive[t]) badgeArea.innerHTML += '<span class="active-buff-badge">⚡ دبل مفعل</span> ';
+        if (state.stealActiveFor === t) badgeArea.innerHTML += '<span class="active-buff-badge">🥷 سرقة مفعلة</span> ';
+        if (state.swapPendingFor === t) badgeArea.innerHTML += '<span class="active-buff-badge">🔄 تبديل مفعل</span>';
+
+        if (useDouble && !state.doubleUsed[t]) {
+          var btn1 = document.createElement("button");
+          btn1.type = "button";
+          btn1.textContent = "دبل ⚡";
+          btn1.onclick = function() {
+            state.doubleUsed[t] = true;
+            state.doubleActive[t] = true;
+            playBeep(700, "sine", 0.15);
+            renderPerks();
+          };
+          area.appendChild(btn1);
+        }
+
+        if (useSteal && !state.stealUsed[t]) {
+          var btn2 = document.createElement("button");
+          btn2.type = "button";
+          btn2.textContent = "سرقة 🥷";
+          btn2.onclick = function() {
+            state.stealUsed[t] = true;
+            state.stealActiveFor = t;
+            playBeep(520, "triangle", 0.15);
+            renderPerks();
+          };
+          area.appendChild(btn2);
+        }
+
+        if (useSwap && !state.swapUsed[t]) {
+          var btn3 = document.createElement("button");
+          btn3.type = "button";
+          btn3.textContent = "تبديل 🔄";
+          btn3.onclick = function() {
+            state.swapUsed[t] = true;
+            state.swapPendingFor = t;
+            playBeep(640, "sine", 0.15);
+            renderPerks();
+          };
+          area.appendChild(btn3);
+        }
+      });
+    }
+
+    function pickQuestionForSlot(catName, points, excludeId) {
+      var used = getUsedIds();
+      var pool = QUESTIONS.filter(function(q) {
+        return q.cat === catName && q.points === points && !used.has(q.id) && q.id !== excludeId;
+      });
+      if (pool.length === 0) {
+        pool = QUESTIONS.filter(function(q) {
+          return q.cat === catName && q.points === points && q.id !== excludeId;
+        });
+      }
+      if (pool.length === 0) {
+        return { id: "fallback_" + Date.now(), cat: catName, points: points, q: "سؤال إضافي في فئة " + catName + " (" + points + " نقطة)", a: "إجابة الديوانية" };
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function renderBoard() {
+      var grid = document.getElementById("boardGrid");
+      grid.innerHTML = "";
+      var t1Name = document.getElementById("t1Input").value || "الفريق الأول";
+      var t2Name = document.getElementById("t2Input").value || "الفريق الثاني";
+
+      state.selectedCats.forEach(function(catName) {
+        var catObj = CATEGORIES.find(function(c) { return c.name === catName; }) || { name: catName, icon: "📌" };
+        var box = document.createElement("div");
+        box.className = "board-cat";
+        box.innerHTML =
+          '<div class="board-cat-head"><span>' + catObj.icon + '</span><span>' + catObj.name + '</span></div>' +
+          '<div class="board-teams-label"><span style="color:var(--t1);">' + t1Name + '</span><span style="color:var(--t2);">' + t2Name + '</span></div>';
+
+        TIERS.forEach(function(pts) {
+          var row = document.createElement("div");
+          row.className = "tier-row";
+
+          [1, 2].forEach(function(team) {
+            var slotKey = catName + "_" + pts + "_t" + team;
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = team === 1 ? "q-btn-t1" : "q-btn-t2";
+            btn.textContent = pts;
+            btn.disabled = state.usedSlots.has(slotKey);
+            btn.onclick = function() { openQuestion(catName, pts, team, slotKey); };
+            row.appendChild(btn);
+          });
+
+          box.appendChild(row);
+        });
+
+        grid.appendChild(box);
+      });
+    }
+
+    function openQuestion(catName, points, team, slotKey) {
+      var qObj = pickQuestionForSlot(catName, points, null);
+      state.activeQ = { cat: catName, points: points, team: team, slotKey: slotKey, qObj: qObj };
+
+      document.getElementById("qMeta").textContent = catName + " • " + points + " نقطة";
+      document.getElementById("qText").textContent = qObj.q;
+      document.getElementById("aText").textContent = "الجواب: " + qObj.a;
+      document.getElementById("aText").classList.remove("show");
+      document.getElementById("swapInQBtn").disabled = !document.getElementById("perkSwap").checked || state.swapUsed[team];
+
+      showScreen("questionScreen");
+      startTimer();
+    }
+
+    function swapCurrentQuestion() {
+      if (!state.activeQ) return;
+      var t = state.activeQ.team;
+      state.swapUsed[t] = true;
+      state.swapPendingFor = null;
+      var newQ = pickQuestionForSlot(state.activeQ.cat, state.activeQ.points, state.activeQ.qObj.id);
+      state.activeQ.qObj = newQ;
+      document.getElementById("qText").textContent = newQ.q;
+      document.getElementById("aText").textContent = "الجواب: " + newQ.a;
+      document.getElementById("aText").classList.remove("show");
+      document.getElementById("swapInQBtn").disabled = true;
+      playBeep(760, "sine", 0.14);
+      renderPerks();
+    }
+
+    function toggleAnswerBox() {
+      document.getElementById("aText").classList.toggle("show");
+    }
+
+    function startTimer() {
+      clearInterval(state.timerId);
+      var total = parseInt(document.getElementById("timerSetting").value || "60", 10);
+      state.timeLeft = total;
+      var label = document.getElementById("timerLabel");
+      var fill = document.getElementById("timerFill");
+
+      function updateUI() {
+        label.textContent = state.timeLeft + "s";
+        var pct = Math.max(0, (state.timeLeft / total) * 100);
+        fill.style.width = pct + "%";
+        fill.style.background = pct > 50 ? "var(--ok)" : pct > 25 ? "var(--t1)" : "var(--danger)";
+      }
+      updateUI();
+
+      state.timerId = setInterval(function() {
+        state.timeLeft--;
+        updateUI();
+        if (state.timeLeft <= 5 && state.timeLeft > 0) playBeep(440, "sine", 0.08);
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          playBeep(220, "sawtooth", 0.35);
+          document.getElementById("aText").classList.add("show");
+        }
+      }, 1000);
+    }
+
+    function finishQuestion(winnerTeam) {
+      clearInterval(state.timerId);
+      if (state.activeQ) {
+        state.usedSlots.add(state.activeQ.slotKey);
+        if (state.activeQ.qObj && state.activeQ.qObj.id) saveUsedId(state.activeQ.qObj.id);
+
+        if (winnerTeam === 1 || winnerTeam === 2) {
+          var pts = state.activeQ.points;
+          if (state.doubleActive[winnerTeam]) {
+            pts *= 2;
+            state.doubleActive[winnerTeam] = false;
+          }
+          state.scores[winnerTeam] += pts;
+          document.getElementById("t" + winnerTeam + "ScoreDisplay").textContent = state.scores[winnerTeam];
+          playBeep(880, "triangle", 0.22);
+        } else {
+          state.doubleActive[1] = false;
+          state.doubleActive[2] = false;
+        }
+        state.stealActiveFor = null;
+        state.swapPendingFor = null;
+        state.activeQ = null;
+      }
+      renderPerks();
+      renderBoard();
+      showScreen("gameScreen");
+    }
+
+    function toggleSoundBtn() {
+      state.soundOn = !state.soundOn;
+      document.getElementById("soundToggleBtn").textContent = state.soundOn ? "🔊 المؤثرات الصوتية: مفعلة" : "🔇 المؤثرات الصوتية: متوقفة";
+    }
+
+    function handleImportJson(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var data = JSON.parse(e.target.result);
+          if (!Array.isArray(data)) throw new Error("invalid");
+          var added = 0;
+          data.forEach(function(item, idx) {
+            if (item && item.cat && item.q && item.a) {
+              QUESTIONS.push({
+                id: item.id || ("imp_" + Date.now() + "_" + idx),
+                cat: item.cat,
+                points: TIERS.indexOf(Number(item.points)) !== -1 ? Number(item.points) : 200,
+                q: item.q,
+                a: item.a
+              });
+              added++;
+            }
+          });
+          alert("تم استيراد " + added + " سؤال بنجاح");
+          renderCategories();
+        } catch (err) {
+          alert("ملف JSON غير صالح");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function handleExportJson() {
+      var blob = new Blob([JSON.stringify(QUESTIONS, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "wahab_questions.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleResetHist() {
+      localStorage.removeItem(STORAGE_KEY);
+      alert("تم تصفير سجل الأسئلة المستخدمة");
+      renderCategories();
+    }
+
+    function endGameModal() {
+      var t1 = document.getElementById("t1Input").value || "الفريق الأول";
+      var t2 = document.getElementById("t2Input").value || "الفريق الثاني";
+      var s1 = state.scores[1];
+      var s2 = state.scores[2];
+      var headline = s1 > s2 ? "مبروك " + t1 + "!" : s2 > s1 ? "مبروك " + t2 + "!" : "تعادل مثير!";
+      document.getElementById("winnerHeadline").textContent = headline;
+      document.getElementById("winnerDetails").textContent = t1 + ": " + s1 + " نقطة  —  " + t2 + ": " + s2 + " نقطة";
+      document.getElementById("winnerModal").classList.add("open");
+    }
+  </script>
 </body>
 </html>
