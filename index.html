@@ -690,48 +690,152 @@ const normalizeBank = (raw) => {
   .w-l400 { grid-column: 1; grid-row: 2; }
   .w-l600 { grid-column: 1; grid-row: 3; }
 </style>
-<script>
+<script id="wahab-timer-teams-board">
 (() => {
   let timerId = null;
   let left = 60;
   let lastKey = "";
+  let answerShown = false;
 
-  const ensureTimer = () => {
+  const isTeamBtn = (el) => {
+    const t = (el.textContent || "").replace(/\s+/g, " ").trim();
+    return /الفريق\s*(الأول|الثاني)/.test(t) || /^\+\d+/.test(t);
+  };
+  const isRevealBtn = (el) => (el.textContent || "").includes("إظهار الإجابة");
+
+  const syncButtons = (box) => {
+    box.querySelectorAll("button").forEach((btn) => {
+      if (isTeamBtn(btn)) btn.style.display = answerShown ? "" : "none";
+    });
+  };
+
+  const layoutBoard = () => {
+    const board = document.querySelector("#board, .board, main, .game-board") || document.body;
+    const rows = [...board.querySelectorAll("div, section")].filter((el) => {
+      if (el.closest("#qModal") || el.classList.contains("wahab-cat-box")) return false;
+      const btns = [...el.children].filter((c) => c.tagName === "BUTTON");
+      return btns.length === 6 && btns.some((b) => /\b(200|400|600)\b/.test(b.textContent || ""));
+    });
+
+    rows.forEach((row) => {
+      const parent = row.parentElement;
+      if (!parent || parent.querySelector(".wahab-cat-box")) return;
+
+      const labelEl = [...parent.children].find(
+        (c) => c !== row && c.tagName !== "BUTTON" && (c.textContent || "").trim().length > 1
+      );
+      const title = (labelEl?.textContent || "فئة").trim();
+      if (labelEl) labelEl.style.display = "none";
+
+      const btns = [...row.children].filter((c) => c.tagName === "BUTTON");
+      const byVal = { 200: [], 400: [], 600: [] };
+      btns.forEach((b) => {
+        const m = (b.textContent || "").match(/\b(200|400|600)\b/);
+        if (m) byVal[Number(m[1])].push(b);
+      });
+
+      const box = document.createElement("div");
+      box.className = "wahab-cat-box";
+      box.style.cssText =
+        "display:grid;grid-template-columns:84px 1fr 84px;grid-template-rows:repeat(3,44px);gap:8px;align-items:center;padding:12px;border-radius:14px;background:rgba(15,23,42,0.06);margin-bottom:12px;";
+
+      const center = document.createElement("div");
+      center.className = "wahab-cat-center";
+      center.style.cssText =
+        "grid-column:2;grid-row:1/4;display:flex;align-items:center;justify-content:center;font-weight:800;text-align:center;";
+      center.textContent = title;
+      box.appendChild(center);
+
+      const place = (btn, col, rowNum) => {
+        if (!btn) return;
+        btn.style.gridColumn = String(col);
+        btn.style.gridRow = String(rowNum);
+        btn.style.width = "100%";
+        box.appendChild(btn);
+      };
+
+      // يمين (عمود 3) ويسار (عمود 1): 200 فوق، 400 وسط، 600 تحت
+      place(byVal[200][0], 3, 1);
+      place(byVal[400][0], 3, 2);
+      place(byVal[600][0], 3, 3);
+
+      place(byVal[200][1], 1, 1);
+      place(byVal[400][1], 1, 2);
+      place(byVal[600][1], 1, 3);
+
+      row.replaceWith(box);
+    });
+  };
+
+  const tick = () => {
+    layoutBoard();
+
     const modal = document.querySelector("#qModal");
     const box = modal?.querySelector(".modal-box");
     const isOpen = modal && (modal.classList.contains("open") || getComputedStyle(modal).display !== "none");
+
     if (!isOpen || !box) {
       clearInterval(timerId);
       timerId = null;
       lastKey = "";
+      answerShown = false;
       return;
     }
+
     let badge = box.querySelector("#wahab-q-timer");
     if (!badge) {
       badge = document.createElement("div");
       badge.id = "wahab-q-timer";
+      badge.style.cssText =
+        "position:relative;z-index:20;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-weight:800;font-size:15px;background:#0f172a;color:#fff;margin:0 0 10px 0;";
       box.prepend(badge);
     }
-    const key = (box.textContent || "").slice(0, 80);
-    if (key !== lastKey) {
-      lastKey = key;
+
+    const headerText = (box.textContent || "")
+      .replace(/⏱\s*\d+s/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 90);
+
+    if (headerText && headerText !== lastKey) {
+      lastKey = headerText;
       left = 60;
+      answerShown = false;
       clearInterval(timerId);
+
       const render = () => {
         badge.textContent = `⏱ ${left}s`;
-        badge.classList.toggle("danger", left <= 10);
+        badge.style.background = left <= 10 ? "#dc2626" : "#0f172a";
       };
       render();
+
       timerId = setInterval(() => {
         left = Math.max(0, left - 1);
         render();
         if (left === 0) clearInterval(timerId);
       }, 1000);
     }
+
+    syncButtons(box);
   };
 
-  setInterval(ensureTimer, 250);
+  document.addEventListener(
+    "click",
+    (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (isRevealBtn(btn)) {
+        answerShown = true;
+        const box = btn.closest(".modal-box") || document.querySelector("#qModal .modal-box");
+        if (box) syncButtons(box);
+      }
+    },
+    true
+  );
+
+  setInterval(tick, 250);
 })();
+</script>
 </script>
 </body>
 </html>
