@@ -630,6 +630,17 @@ const normalizeBank = (raw) => {
       document.head.appendChild(style);
     })();
   </script>
+<style id="wahab-modal-static">
+  [role="dialog"] > div,
+  .modal > div,
+  .question-modal > div,
+  #questionModal > div {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    animation: none !important;
+    transition: none !important;
+  }
+</style>
 <script>
 (() => {
   const emojiMap = {
@@ -641,24 +652,7 @@ const normalizeBank = (raw) => {
     "الشعر النبطي": "🪶"
   };
 
-  const fixBoard = () => {
-    if (!document.getElementById("wahab-live-fix")) {
-      const style = document.createElement("style");
-      style.id = "wahab-live-fix";
-      style.textContent = `
-        .wahab-board-wrap { display:grid!important; grid-template-columns:repeat(3,minmax(260px,1fr))!important; gap:14px!important; direction:rtl!important; }
-        @media (max-width:1100px){ .wahab-board-wrap{ grid-template-columns:repeat(2,minmax(260px,1fr))!important; } }
-        @media (max-width:700px){ .wahab-board-wrap{ grid-template-columns:1fr!important; } }
-        .wahab-cat-box { display:grid!important; grid-template-columns:64px minmax(110px,1fr) 64px!important; grid-template-rows:repeat(3,52px)!important; grid-template-areas:"r200 cat l200" "r400 cat l400" "r600 cat l600"!important; gap:7px!important; background:#141c29!important; border:1px solid rgba(200,169,110,.45)!important; border-radius:14px!important; padding:8px!important; }
-        .wahab-cat-center { grid-area:cat!important; display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:6px!important; background:#1f2a3d!important; color:#f3e8d2!important; border:1px solid rgba(200,169,110,.65)!important; border-radius:10px!important; padding:6px!important; text-align:center!important; font-weight:800!important; }
-        .wahab-cat-center .w-emoji { font-size:2rem!important; line-height:1!important; }
-        .wahab-pt-btn { background:#233046!important; color:#eef2f7!important; border:1px solid rgba(200,169,110,.35)!important; border-radius:9px!important; font-weight:800!important; font-variant-numeric:tabular-nums!important; cursor:pointer!important; }
-        .w-r200{grid-area:r200!important;} .w-r400{grid-area:r400!important;} .w-r600{grid-area:r600!important;}
-        .w-l200{grid-area:l200!important;} .w-l400{grid-area:l400!important;} .w-l600{grid-area:l600!important;}
-      `;
-      document.head.appendChild(style);
-    }
-
+  const runOnce = () => {
     const rows = [...document.querySelectorAll("div,section")].filter(el => {
       if (el.classList.contains("wahab-cat-box")) return false;
       const btns = el.querySelectorAll("button");
@@ -693,7 +687,8 @@ const normalizeBank = (raw) => {
     });
   };
 
-  setInterval(fixBoard, 500);
+  setTimeout(runOnce, 400);
+  document.addEventListener("click", () => setTimeout(runOnce, 120));
 })();
 </script>
 </body>
