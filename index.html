@@ -3,121 +3,90 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> وهاب </title>
+  <title>لعبة وهاب — سين جيم</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #f59e0b;
-      --start-bg: #10b981;
-      --start-text: #042f2e;
+      --bg: #0b1120; --panel: #111827; --card: #1e293b;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+      --gold: #f59e0b; --start-bg: #10b981; --start-text: #042f2e;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: var(--bg); color: var(--text); padding: 18px; }
     .wrap { max-width: 1220px; margin: auto; }
-
     .screen { display: none; }
     .screen.active { display: block; }
     .screen.home.active { display: flex; }
-
     .home { min-height: 82vh; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
     .home h1 { font-size: 42px; margin: 0; color: var(--gold); }
-    .home p { color: var(--muted); margin: 0 0 8px; }
-    .home-btn { width: 290px; padding: 16px 22px; font-size: 21px; font-weight: bold; border-radius: 14px; border: 0; cursor: pointer; font-family: inherit; touch-action: manipulation; }
+    .home-btn { width: 290px; padding: 16px 22px; font-size: 21px; font-weight: bold; border-radius: 14px; border: 0; cursor: pointer; font-family: inherit; }
     .btn-start { background: var(--gold); color: #0b1120; }
     .btn-settings { background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.15); }
-
     .panel { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
     .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    button { background: #2563eb; color: #fff; border: 0; padding: 9px 14px; border-radius: 10px; cursor: pointer; font-family: inherit; margin: 2px; touch-action: manipulation; }
-    button:hover { opacity: .92; }
+    button { background: #2563eb; color: #fff; border: 0; padding: 9px 14px; border-radius: 10px; cursor: pointer; font-family: inherit; margin: 2px; }
     button.secondary { background: #334155; }
     button.gold { background: var(--gold); color: #0b1120; font-weight: bold; }
     button.used-btn { opacity: .35; text-decoration: line-through; }
-
     .start-footer { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 22px 0 32px; }
-    .btn-launch-big {
-      width: 100%; max-width: 460px; padding: 18px 28px; font-size: 25px; font-weight: 900;
-      border-radius: 16px; background: var(--start-bg); color: var(--start-text);
-      box-shadow: 0 10px 28px rgba(16, 185, 129, .32); border: 2px solid #6ee7b7;
-    }
-
-    .settings-box { max-width: 740px; margin: 28px auto; }
-    .json-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
-    textarea {
-      width: 100%; min-height: 220px; background: var(--bg); color: var(--text);
-      border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 12px;
-      font-family: Consolas, monospace; direction: ltr; text-align: left;
-    }
-
+    .btn-launch-big { width: 100%; max-width: 460px; padding: 18px 28px; font-size: 25px; font-weight: 900; border-radius: 16px; background: var(--start-bg); color: var(--start-text); border: 2px solid #6ee7b7; }
     .cats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-    .cat-box { background: var(--card); border: 2px solid transparent; border-radius: 14px; padding: 12px; text-align: center; cursor: pointer; touch-action: manipulation; }
+    .cat-box { background: var(--card); border: 2px solid transparent; border-radius: 14px; padding: 12px; text-align: center; cursor: pointer; }
     .cat-box.selected { border-color: var(--gold); background: #172554; }
     .cat-title { margin-top: 8px; font-weight: bold; font-size: 13px; }
-
     .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
     input[type="text"] { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15); background: var(--bg); color: var(--text); font-family: inherit; margin-top: 6px; font-size: 16px; }
     .helps-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .help-chip { padding: 9px 13px; border-radius: 12px; background: var(--card); border: 2px solid transparent; cursor: pointer; touch-action: manipulation; }
+    .help-chip { padding: 9px 13px; border-radius: 12px; background: var(--card); border: 2px solid transparent; cursor: pointer; }
     .help-chip.selected { border-color: var(--accent); background: #0c4a6e; }
-
     .scoreboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .team-card { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px; }
     .team-head { display: flex; justify-content: space-between; align-items: center; }
     .team-score { font-size: 26px; font-weight: bold; color: var(--gold); }
-    .team-helps { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
-
     .board-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
     .board-cat { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px; }
     .board-cat-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .pts-rows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .q-slot { background: var(--card); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px 8px; text-align: center; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+    .q-slot { background: var(--card); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px 8px; text-align: center; font-weight: bold; cursor: pointer; }
     .q-slot.done { opacity: .35; cursor: not-allowed; }
     .q-slot small { display: block; color: var(--muted); font-weight: normal; font-size: 11px; margin-top: 3px; }
-
-    .modal { position: fixed; inset: 0; background: rgba(2,6,23,.86); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
+    .modal { position: fixed; inset: 0; background: rgba(2,6,23,.88); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
     .modal.open { display: flex; }
     .modal-box { width: 100%; max-width: 760px; background: var(--panel); border-radius: 18px; padding: 20px; max-height: 92vh; overflow: auto; border: 1px solid rgba(255,255,255,.12); }
     .media-box { background: var(--bg); border-radius: 14px; padding: 14px; text-align: center; margin: 12px 0; }
     .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .pair-grid img, .media-box img { max-width: 100%; max-height: 250px; border-radius: 10px; }
-    .blur-img { filter: blur(18px); transition: filter .3s; }
-    .answer-box { display: none; margin-top: 12px; background: rgba(22,163,74,.14); border: 1px solid rgba(22,163,74,.45); padding: 12px; border-radius: 12px; }
+    .blur-img { filter: blur(18px); transition: filter .35s; }
+    .blur-img.clear { filter: blur(0); }
+    .answer-box { display: none; margin-top: 12px; background: rgba(22,163,74,.14); border: 1px solid rgba(22,163,74,.45); padding: 14px; border-radius: 12px; }
     .answer-box.show { display: block; }
+    .answer-list { margin: 0; padding-right: 18px; line-height: 1.9; }
+    .missing-media { color: var(--gold); font-size: 14px; margin-top: 8px; }
+    textarea { width: 100%; min-height: 220px; background: var(--bg); color: var(--text); border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 12px; font-family: Consolas, monospace; direction: ltr; text-align: left; }
     .notice { color: var(--gold); font-size: 15px; min-height: 22px; margin-top: 8px; text-align: center; font-weight: bold; }
-    #err { color: #f87171; font-size: 12px; direction: ltr; text-align: center; margin-top: 12px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <section id="screenHome" class="screen home active">
-      <h1>⚡وهاب </h1>
-      <p>17 فئة • باركود تفاعلي •   JSON</p>
+      <h1>⚡ لعبة وهاب</h1>
       <button type="button" class="home-btn btn-start" id="btnGoCats">ابدأ اللعب</button>
       <button type="button" class="home-btn btn-settings" id="btnGoSettings">الإعدادات</button>
     </section>
 
-    <section id="screenSettings" class="screen settings-box">
+    <section id="screenSettings" class="screen">
       <div class="top-bar">
         <h2>⚙️ الإعدادات (JSON)</h2>
         <button type="button" class="secondary" id="btnBackSettings">رجوع</button>
       </div>
       <div class="panel">
-        <div class="json-actions">
-          <button type="button" class="gold" id="btnExport">تصدير JSON</button>
-          <button type="button" id="btnShowJson">عرض JSON</button>
-          <label class="secondary" style="padding:9px 14px;border-radius:10px;cursor:pointer;display:inline-block">
-            استيراد ملف JSON
-            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
-          </label>
-          <button type="button" id="btnApplyJson">تطبيق JSON</button>
-          <button type="button" class="secondary" id="btnResetJson">حذف المحفوظ</button>
-        </div>
-        <textarea id="jsonBox"></textarea>
+        <button type="button" class="gold" id="btnExport">تصدير JSON</button>
+        <button type="button" id="btnShowJson">عرض JSON</button>
+        <label class="secondary" style="padding:9px 14px;border-radius:10px;cursor:pointer;display:inline-block">
+          استيراد ملف JSON <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
+        </label>
+        <button type="button" id="btnApplyJson">تطبيق JSON</button>
+        <button type="button" class="secondary" id="btnResetJson">حذف المحفوظ</button>
+        <textarea id="jsonBox" style="margin-top:12px"></textarea>
         <div class="notice" id="settingsNotice"></div>
       </div>
     </section>
@@ -127,18 +96,12 @@
         <h2>اختيار الفئات (<span id="selectedCount">0</span> / 6)</h2>
         <button type="button" class="secondary" id="btnHomeFromCats">الرئيسية</button>
       </div>
-      <div class="panel">
-        <h3>اختر 6 فئات فقط</h3>
-        <div class="cats-grid" id="setupCatsGrid"></div>
-      </div>
+      <div class="panel"><div class="cats-grid" id="setupCatsGrid"></div></div>
       <div class="panel two-col">
         <div><label>اسم الفريق الأول</label><input type="text" id="team1Input" value="الفريق الأول" /></div>
         <div><label>اسم الفريق الثاني</label><input type="text" id="team2Input" value="الفريق الثاني" /></div>
       </div>
-      <div class="panel">
-        <h3>اختر 3 مساعدات فقط (<span id="helpsCount">0</span> / 3)</h3>
-        <div class="helps-grid" id="helpsGrid"></div>
-      </div>
+      <div class="panel"><div class="helps-grid" id="helpsGrid"></div></div>
       <div class="start-footer">
         <div class="notice" id="setupNotice"></div>
         <button type="button" class="btn-launch-big" id="btnStartGame">🚀 بدء اللعب</button>
@@ -156,7 +119,6 @@
       <div class="scoreboard" id="scoreboard"></div>
       <div class="board-grid" id="boardGrid"></div>
     </section>
-    <div id="err"></div>
   </div>
 
   <div class="modal" id="qModal">
@@ -168,23 +130,21 @@
       <p id="mQuestion" style="font-size:18px;line-height:1.7"></p>
       <div class="media-box" id="mMedia"></div>
       <div>
-        <button type="button" id="btnToggleAns">إظهار الجواب والشرح</button>
+        <button type="button" id="btnToggleAns">إظهار الإجابة</button>
         <button type="button" class="gold" id="awardT1"></button>
         <button type="button" class="gold" id="awardT2"></button>
         <button type="button" class="secondary" id="btnNoPts">بدون نقاط</button>
       </div>
       <div class="answer-box" id="mAnswerBox">
-        <div><strong>الجواب:</strong> <span id="mAnswer"></span></div>
-        <div style="margin-top:6px"><strong>الشرح:</strong> <span id="mExplain"></span></div>
-        <div id="qrcode" style="margin-top:10px"></div>
+        <ul class="answer-list" id="mAnswerList"></ul>
+        <div id="mRevealMedia" style="margin-top:10px;text-align:center"></div>
+        <div id="qrcode" style="margin-top:10px;text-align:center"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "wahab_game_json_v3";
-    window.onerror = (msg, src, line) => { document.getElementById("err").textContent = `${msg} (${line})`; };
-
+    const STORAGE_KEY = "wahab_game_json_v4";
     const CATEGORIES = [
       { id: "sahaba", name: "الصحابة والصحابيات", file: "sahaba.json", icon: "🕌", color: "#0f766e" },
       { id: "letters", name: "حروف", file: "letters.json", icon: "🔤", color: "#1d4ed8" },
@@ -204,7 +164,6 @@
       { id: "prophets", name: "الرسل والأنبياء", file: "prophets.json", icon: "📜", color: "#854d0e" },
       { id: "islamic", name: "إسلاميات", file: "islamic.json", icon: "📿", color: "#166534" }
     ];
-
     const HELPS = [
       { id: "call", label: "📞 اتصال بصديق" },
       { id: "audience", label: "👥 رأي الديوانية" },
@@ -212,118 +171,87 @@
       { id: "swap", label: "🔄 قلب السؤال" },
       { id: "qr", label: "📲 كشف باركود" }
     ];
-
     const SLOTS = [
       { pts: 200, idx: 0 }, { pts: 200, idx: 1 },
       { pts: 400, idx: 0 }, { pts: 400, idx: 1 },
       { pts: 600, idx: 0 }, { pts: 600, idx: 1 }
     ];
-
     const state = {
-      selectedCats: [],
-      selectedHelps: [],
+      selectedCats: [], selectedHelps: [],
       teams: [{ name: "الفريق الأول", score: 0, usedHelps: [] }, { name: "الفريق الثاني", score: 0, usedHelps: [] }],
-      questionsByCat: {},
-      doneSlots: new Set(),
-      currentSlot: null,
-      doubleActive: [false, false]
+      questionsByCat: {}, doneSlots: new Set(), currentSlot: null, doubleActive: [false, false]
     };
 
     function svgThumb(cat, size = 72) {
-      return `<svg width="${size}" height="${size}" viewBox="0 0 86 86" xmlns="http://www.w3.org/2000/svg">
-        <rect width="86" height="86" rx="18" fill="${cat.color}" />
-        <circle cx="43" cy="43" r="29" fill="rgba(255,255,255,.14)" />
-        <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="38">${cat.icon}</text>
-      </svg>`;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 86 86" xmlns="http://www.w3.org/2000/svg"><rect width="86" height="86" rx="18" fill="${cat.color}" /><circle cx="43" cy="43" r="29" fill="rgba(255,255,255,.14)" /><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="38">${cat.icon}</text></svg>`;
     }
-
     function showScreen(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
       window.scrollTo(0, 0);
     }
-
-    function buildJSONPayload() {
-      return {
-        version: 3,
-        selectedCats: state.selectedCats,
-        selectedHelps: state.selectedHelps,
-        teams: state.teams.map(t => ({ name: t.name, score: t.score, usedHelps: t.usedHelps })),
-        questionsByCat: state.questionsByCat
-      };
+    function buildPayload() {
+      return { version: 4, selectedCats: state.selectedCats, selectedHelps: state.selectedHelps, teams: state.teams, questionsByCat: state.questionsByCat };
     }
-
-    function saveJSONToStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildJSONPayload())); } catch {} }
-    function loadJSONFromStorage() {
-      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) applyJSONData(JSON.parse(raw), false); } catch {}
+    function saveStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildPayload())); } catch {} }
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (Array.isArray(d.selectedCats)) state.selectedCats = d.selectedCats.slice(0, 6);
+        if (Array.isArray(d.selectedHelps)) state.selectedHelps = d.selectedHelps.slice(0, 3);
+        if (Array.isArray(d.teams) && d.teams.length === 2) state.teams = d.teams;
+        if (d.questionsByCat) state.questionsByCat = d.questionsByCat;
+      } catch {}
     }
-
-    function applyJSONData(data, showMsg = true) {
-      if (!data || typeof data !== "object") throw new Error("صيغة JSON غير صالحة");
-      if (Array.isArray(data.selectedCats)) state.selectedCats = data.selectedCats.slice(0, 6);
-      if (Array.isArray(data.selectedHelps)) state.selectedHelps = data.selectedHelps.slice(0, 3);
-      if (Array.isArray(data.teams) && data.teams.length === 2) {
-        state.teams[0].name = data.teams[0].name || "الفريق الأول";
-        state.teams[1].name = data.teams[1].name || "الفريق الثاني";
-        state.teams[0].score = Number(data.teams[0].score) || 0;
-        state.teams[1].score = Number(data.teams[1].score) || 0;
-      }
-      if (data.questionsByCat && typeof data.questionsByCat === "object") {
-        state.questionsByCat = { ...state.questionsByCat, ...data.questionsByCat };
-      } else if (Array.isArray(data.questions) && data.categoryId) {
-        state.questionsByCat[data.categoryId] = data.questions;
-      }
-      saveJSONToStorage();
-      if (showMsg) document.getElementById("settingsNotice").textContent = "تم استيراد وحفظ JSON بنجاح.";
-    }
-
-    function copyJSONToBox() { document.getElementById("jsonBox").value = JSON.stringify(buildJSONPayload(), null, 2); }
 
     function renderSetupCats() {
-      const grid = document.getElementById("setupCatsGrid"); grid.innerHTML = "";
+      const g = document.getElementById("setupCatsGrid"); g.innerHTML = "";
       CATEGORIES.forEach(cat => {
         const active = state.selectedCats.includes(cat.id);
         const box = document.createElement("div");
         box.className = `cat-box ${active ? "selected" : ""}`;
         box.innerHTML = `${svgThumb(cat, 64)}<div class="cat-title">${cat.name}</div>`;
         box.addEventListener("click", () => {
-          const notice = document.getElementById("setupNotice");
-          if (active) { state.selectedCats = state.selectedCats.filter(x => x !== cat.id); notice.textContent = ""; }
-          else if (state.selectedCats.length >= 6) { notice.textContent = "مسموح اختيار 6 فئات فقط."; return; }
-          else { state.selectedCats.push(cat.id); notice.textContent = ""; }
+          const n = document.getElementById("setupNotice");
+          if (active) { state.selectedCats = state.selectedCats.filter(x => x !== cat.id); n.textContent = ""; }
+          else if (state.selectedCats.length >= 6) { n.textContent = "مسموح 6 فئات فقط."; return; }
+          else { state.selectedCats.push(cat.id); n.textContent = ""; }
           document.getElementById("selectedCount").textContent = state.selectedCats.length;
-          saveJSONToStorage(); renderSetupCats();
+          saveStorage(); renderSetupCats();
         });
-        grid.appendChild(box);
+        g.appendChild(box);
       });
       document.getElementById("selectedCount").textContent = state.selectedCats.length;
     }
 
     function renderHelps() {
-      const grid = document.getElementById("helpsGrid"); grid.innerHTML = "";
+      const g = document.getElementById("helpsGrid"); g.innerHTML = "";
       HELPS.forEach(h => {
         const active = state.selectedHelps.includes(h.id);
         const chip = document.createElement("div");
         chip.className = `help-chip ${active ? "selected" : ""}`;
         chip.textContent = h.label;
         chip.addEventListener("click", () => {
-          const notice = document.getElementById("setupNotice");
-          if (active) { state.selectedHelps = state.selectedHelps.filter(x => x !== h.id); notice.textContent = ""; }
-          else if (state.selectedHelps.length >= 3) { notice.textContent = "مسموح اختيار 3 مساعدات فقط."; return; }
-          else { state.selectedHelps.push(h.id); notice.textContent = ""; }
-          document.getElementById("helpsCount").textContent = state.selectedHelps.length;
-          saveJSONToStorage(); renderHelps();
+          const n = document.getElementById("setupNotice");
+          if (active) { state.selectedHelps = state.selectedHelps.filter(x => x !== h.id); n.textContent = ""; }
+          else if (state.selectedHelps.length >= 3) { n.textContent = "مسموح 3 مساعدات فقط."; return; }
+          else { state.selectedHelps.push(h.id); n.textContent = ""; }
+          saveStorage(); renderHelps();
         });
-        grid.appendChild(chip);
+        g.appendChild(chip);
       });
-      document.getElementById("helpsCount").textContent = state.selectedHelps.length;
     }
 
     function buildFallbackQuestions(cat) {
       const list = [];
       for (const pts of [200, 400, 600]) {
         for (let i = 0; i < 2; i++) {
-          list.push({ id: `${cat.id}-${pts}-${i}`, pts, q: `سؤال (${pts}) رقم ${i + 1} في فئة ${cat.name}`, answer: `جواب ${cat.name} (${pts})`, explanation: "شرح مختصر يظهر بعد كشف الجواب." });
+          const base = { id: `${cat.id}-${pts}-${i}`, pts, q: `سؤال (${pts}) رقم ${i + 1} في ${cat.name}`, answer: `جواب ${cat.name}`, explanation: "أضف ملف JSON لهذه الفئة في data/questions/" };
+          if (cat.id === "no_word") { base.q = "امسح الباركود لكشف الكلمة"; base.answer = "سراب"; base.noDots = "سراب"; }
+          if (cat.id === "no_dots") { base.noDots = "حلم وعلا"; }
+          list.push(base);
         }
       }
       return list;
@@ -340,7 +268,7 @@
           state.questionsByCat[catId] = Array.isArray(data) && data.length ? data : buildFallbackQuestions(cat);
         } catch { state.questionsByCat[catId] = buildFallbackQuestions(cat); }
       }
-      saveJSONToStorage();
+      saveStorage();
     }
 
     function renderScoreboard() {
@@ -381,83 +309,129 @@
       const pool = (state.questionsByCat[cat.id] || []).filter(q => (q.pts || slot.pts) === slot.pts);
       const item = pool[slot.idx] || (state.questionsByCat[cat.id] || [])[0] || buildFallbackQuestions(cat)[0];
       state.currentSlot = { cat, slot, key, item };
+
       document.getElementById("mTitle").textContent = `${cat.icon} ${cat.name} — ${slot.pts} (سؤال ${slot.idx + 1})`;
-      document.getElementById("mQuestion").textContent = item.q;
-      document.getElementById("mAnswer").textContent = item.answer;
-      document.getElementById("mExplain").textContent = item.explanation || "";
+      document.getElementById("mQuestion").textContent = item.q || "";
       document.getElementById("mAnswerBox").classList.remove("show");
       document.getElementById("awardT1").textContent = `نقاط لـ ${state.teams[0].name}`;
       document.getElementById("awardT2").textContent = `نقاط لـ ${state.teams[1].name}`;
 
       const media = document.getElementById("mMedia");
-      if (cat.id === "blur_img" && item.image) media.innerHTML = `<img id="blurTarget" class="blur-img" src="${item.image}" /><br><button type="button" class="secondary" onclick="document.getElementById('blurTarget').style.filter='blur(0px)'">توضيح الصورة</button>`;
-      else if (cat.id === "pair_img" && item.images?.length === 2) media.innerHTML = `<div class="pair-grid"><img src="${item.images[0]}" /><img src="${item.images[1]}" /></div>`;
-      else if (cat.id === "focus_video" && item.video) media.innerHTML = `<video controls src="${item.video}" style="max-width:100%;max-height:250px;border-radius:10px"></video>`;
-      else if (cat.id === "voice" && item.audio) media.innerHTML = `<audio controls src="${item.audio}"></audio>`;
-      else media.innerHTML = svgThumb(cat, 88);
+      if (cat.id === "blur_img") {
+        media.innerHTML = item.image
+          ? `<img id="blurImg" class="blur-img" src="${item.image}" alt="صورة مغبشة" />`
+          : `${svgThumb(cat, 84)}<div class="missing-media">أضف حقل "image" في blur_img.json</div>`;
+      } else if (cat.id === "pair_img") {
+        media.innerHTML = Array.isArray(item.images) && item.images.length >= 2
+          ? `<div class="pair-grid"><img src="${item.images[0]}" /><img src="${item.images[1]}" /></div>`
+          : `${svgThumb(cat, 84)}<div class="missing-media">أضف حقل "images": ["img1","img2"] في pair_img.json</div>`;
+      } else if (cat.id === "focus_video") {
+        media.innerHTML = item.video
+          ? `<video controls playsinline src="${item.video}" style="max-width:100%;max-height:260px;border-radius:10px"></video>`
+          : `${svgThumb(cat, 84)}<div class="missing-media">أضف حقل "video" في focus_video.json</div>`;
+      } else if (cat.id === "voice") {
+        media.innerHTML = item.audio
+          ? `<audio controls src="${item.audio}"></audio>`
+          : `${svgThumb(cat, 84)}<div class="missing-media">أضف حقل "audio" في voice.json</div>`;
+      } else if (cat.id === "no_word") {
+        const qrText = `الكلمة: ${item.answer || ""} | الشرح: ${item.explanation || ""}`;
+        media.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(qrText)}" alt="QR" style="background:#fff;padding:8px;border-radius:10px" />`;
+      } else {
+        media.innerHTML = svgThumb(cat, 84);
+      }
 
-      const url = `${location.origin}${location.pathname}?cat=${cat.id}&card=${encodeURIComponent(item.id)}`;
-      document.getElementById("qrcode").innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(url)}" alt="QR" style="background:#fff;padding:8px;border-radius:10px" />`;
+      const points = [];
+      points.push(`<li><strong>الإجابة:</strong> ${item.answer || "—"}</li>`);
+      if (item.explanation) points.push(`<li><strong>الشرح:</strong> ${item.explanation}</li>`);
+      if (item.noDots || cat.id === "no_dots") points.push(`<li><strong>بدون نقاط:</strong> ${item.noDots || item.answer || "—"}</li>`);
+      if (item.image) points.push(`<li><strong>الصورة:</strong> <a href="${item.image}" target="_blank" style="color:#38bdf8">فتح الصورة</a></li>`);
+      if (item.video) points.push(`<li><strong>الفيديو:</strong> <a href="${item.video}" target="_blank" style="color:#38bdf8">فتح الفيديو</a></li>`);
+      if (item.audio) points.push(`<li><strong>الصوت:</strong> <a href="${item.audio}" target="_blank" style="color:#38bdf8">فتح الصوت</a></li>`);
+      document.getElementById("mAnswerList").innerHTML = points.join("");
+
+      const revealMedia = document.getElementById("mRevealMedia");
+      if (cat.id === "blur_img" && item.image) {
+        revealMedia.innerHTML = `<img src="${item.image}" style="max-width:100%;max-height:240px;border-radius:10px" />`;
+      } else if (Array.isArray(item.images) && item.images.length >= 2) {
+        revealMedia.innerHTML = `<div class="pair-grid"><img src="${item.images[0]}" /><img src="${item.images[1]}" /></div>`;
+      } else {
+        revealMedia.innerHTML = "";
+      }
+
+      const qrPayload = cat.id === "no_word"
+        ? `الكلمة: ${item.answer || ""} | الشرح: ${item.explanation || ""}`
+        : `${location.origin}${location.pathname}?cat=${cat.id}&card=${encodeURIComponent(item.id)}`;
+      document.getElementById("qrcode").innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=145x145&data=${encodeURIComponent(qrPayload)}" alt="QR" style="background:#fff;padding:8px;border-radius:10px" />`;
+
       document.getElementById("qModal").classList.add("open");
     }
 
-    function toggleAnswer() { document.getElementById("mAnswerBox").classList.toggle("show"); }
+    function toggleAnswer() {
+      const box = document.getElementById("mAnswerBox");
+      box.classList.toggle("show");
+      const blurImg = document.getElementById("blurImg");
+      if (blurImg) blurImg.classList.toggle("clear", box.classList.contains("show"));
+    }
+
     function award(teamIdx) {
       if (!state.currentSlot) return;
       let pts = state.currentSlot.slot.pts;
       if (state.doubleActive[teamIdx]) { pts *= 2; state.doubleActive[teamIdx] = false; }
-      state.teams[teamIdx].score += pts; state.doneSlots.add(state.currentSlot.key);
-      saveJSONToStorage(); closeModal(); renderScoreboard(); renderBoard();
+      state.teams[teamIdx].score += pts;
+      state.doneSlots.add(state.currentSlot.key);
+      saveStorage(); closeModal(); renderScoreboard(); renderBoard();
     }
     function closeModal() { document.getElementById("qModal").classList.remove("open"); if (state.currentSlot) state.doneSlots.add(state.currentSlot.key); renderBoard(); }
 
-    loadJSONFromStorage();
+    loadStorage();
     document.getElementById("team1Input").value = state.teams[0].name;
     document.getElementById("team2Input").value = state.teams[1].name;
 
-    document.getElementById("btnGoCats").addEventListener("click", () => { document.getElementById("setupNotice").textContent = ""; renderSetupCats(); renderHelps(); showScreen("screenCategories"); });
-    document.getElementById("btnGoSettings").addEventListener("click", () => { copyJSONToBox(); document.getElementById("settingsNotice").textContent = ""; showScreen("screenSettings"); });
+    document.getElementById("btnGoCats").addEventListener("click", () => { renderSetupCats(); renderHelps(); showScreen("screenCategories"); });
+    document.getElementById("btnGoSettings").addEventListener("click", () => { document.getElementById("jsonBox").value = JSON.stringify(buildPayload(), null, 2); showScreen("screenSettings"); });
     document.getElementById("btnBackSettings").addEventListener("click", () => showScreen("screenHome"));
     document.getElementById("btnHomeFromCats").addEventListener("click", () => showScreen("screenHome"));
     document.getElementById("btnChangeCats").addEventListener("click", () => { renderSetupCats(); renderHelps(); showScreen("screenCategories"); });
     document.getElementById("btnHomeFromGame").addEventListener("click", () => showScreen("screenHome"));
-
+    document.getElementById("btnShowJson").addEventListener("click", () => { document.getElementById("jsonBox").value = JSON.stringify(buildPayload(), null, 2); });
     document.getElementById("btnExport").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(buildJSONPayload(), null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = "wahab-game.json"; a.click();
-      URL.revokeObjectURL(url);
-      document.getElementById("settingsNotice").textContent = "تم تصدير wahab-game.json";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(buildPayload(), null, 2)], { type: "application/json" }));
+      a.download = "wahab-game.json"; a.click();
     });
-    document.getElementById("btnShowJson").addEventListener("click", copyJSONToBox);
     document.getElementById("jsonFileInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0]; if (!file) return;
+      const f = e.target.files?.[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => { try { applyJSONData(JSON.parse(r.result), true); copyJSONToBox(); } catch (err) { document.getElementById("settingsNotice").textContent = err.message; } };
-      r.readAsText(file);
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (d.questionsByCat) state.questionsByCat = { ...state.questionsByCat, ...d.questionsByCat };
+          saveStorage(); document.getElementById("jsonBox").value = JSON.stringify(buildPayload(), null, 2);
+          document.getElementById("settingsNotice").textContent = "تم الاستيراد بنجاح.";
+        } catch (err) { document.getElementById("settingsNotice").textContent = err.message; }
+      };
+      r.readAsText(f);
     });
     document.getElementById("btnApplyJson").addEventListener("click", () => {
-      try { applyJSONData(JSON.parse(document.getElementById("jsonBox").value), true); } catch (err) { document.getElementById("settingsNotice").textContent = err.message; }
+      try {
+        const d = JSON.parse(document.getElementById("jsonBox").value);
+        if (d.questionsByCat) state.questionsByCat = { ...state.questionsByCat, ...d.questionsByCat };
+        saveStorage(); document.getElementById("settingsNotice").textContent = "تم التطبيق بنجاح.";
+      } catch (err) { document.getElementById("settingsNotice").textContent = err.message; }
     });
     document.getElementById("btnResetJson").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEY); state.questionsByCat = {}; state.selectedCats = []; state.selectedHelps = [];
-      copyJSONToBox(); document.getElementById("settingsNotice").textContent = "تم حذف المحفوظ.";
+      document.getElementById("jsonBox").value = ""; document.getElementById("settingsNotice").textContent = "تم الحذف.";
     });
-
     document.getElementById("btnStartGame").addEventListener("click", async () => {
-      const notice = document.getElementById("setupNotice");
-      if (state.selectedCats.length !== 6) { notice.textContent = "لازم تختار 6 فئات بالضبط قبل بدء اللعب."; return; }
-      notice.textContent = "جاري تحميل الأسئلة...";
+      if (state.selectedCats.length !== 6) { document.getElementById("setupNotice").textContent = "اختر 6 فئات فقط."; return; }
       state.teams[0].name = document.getElementById("team1Input").value.trim() || "الفريق الأول";
       state.teams[1].name = document.getElementById("team2Input").value.trim() || "الفريق الثاني";
-      state.teams[0].score = 0; state.teams[1].score = 0;
-      state.teams[0].usedHelps = []; state.teams[1].usedHelps = [];
+      state.teams[0].score = 0; state.teams[1].score = 0; state.teams[0].usedHelps = []; state.teams[1].usedHelps = [];
       state.doneSlots.clear();
       await loadSelectedQuestions();
       renderScoreboard(); renderBoard(); showScreen("screenGame");
-      notice.textContent = "";
     });
-
     document.getElementById("btnCloseModal").addEventListener("click", closeModal);
     document.getElementById("btnNoPts").addEventListener("click", closeModal);
     document.getElementById("btnToggleAns").addEventListener("click", toggleAnswer);
