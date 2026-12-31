@@ -198,7 +198,13 @@
 
   const tryAutoFetchBanks = async () => {
     if (state.questions.length) return;
-    const candidates = ["questions_updated.json", "questions_1600.json", "data/questions.json"];
+    const candidates = [
+  "questions_1600.json",
+  "questions_updated.json",
+  "./questions_1600.json",
+  "./questions_updated.json",
+  "data/questions.json"
+];
     for (const path of candidates) {
       try {
         const res = await fetch(path, { cache: "no-store" });
