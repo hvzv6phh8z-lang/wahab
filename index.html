@@ -631,75 +631,7 @@ const normalizeBank = (raw) => {
     })();
   </script>
 <style id="wahab-modal-static">
-  [role="dialog"] > div,
-  .modal > div,
-  .question-modal > div,
-  #questionModal > div {
-    background: #ffffff !important;
-    color: #0f172a !important;
-    animation: none !important;
-    transition: none !important;
-  }
-</style>
-<script>
-(() => {
-  const emojiMap = {
-    "الصحابة والصحابيات": "🕌",
-    "بدون نقاط": "✍️",
-    "حروف": "🔤",
-    "ولا كلمة": "🤐",
-    "أيام العرب والتاريخ": "📜",
-    "الشعر النبطي": "🪶"
-  };
-
-  const runOnce = () => {
-    const rows = [...document.querySelectorAll("div,section")].filter(el => {
-      if (el.classList.contains("wahab-cat-box")) return false;
-      const btns = el.querySelectorAll("button");
-      return btns.length === 6 && ![...el.children].some(c => c.querySelectorAll("button").length === 6);
-    });
-    if (!rows.length) return;
-    rows[0].parentElement.classList.add("wahab-board-wrap");
-
-    rows.forEach(row => {
-      const btns = [...row.querySelectorAll("button")];
-      const rawTitle = (row.textContent || "").replace(/(200|400|600|\d+)/g, "").replace(/[⭐🕌✍️🔤🤐📜🪶]/g, "").trim();
-      const key = Object.keys(emojiMap).find(k => rawTitle.includes(k));
-      const title = key || rawTitle.split("\n")[0].trim();
-      const emoji = emojiMap[key] || "⭐";
-
-      const byVal = { 200: [], 400: [], 600: [] };
-      btns.forEach(b => {
-        const v = Number((b.textContent || "").match(/\d+/)?.[0]);
-        if (byVal[v]) byVal[v].push(b);
-      });
-      const ordered = [byVal[200][0], byVal[400][0], byVal[600][0], byVal[200][1], byVal[400][1], byVal[600][1]].filter(Boolean);
-
-      const box = document.createElement("div");
-      box.className = "wahab-cat-box";
-      box.innerHTML = `<div class="wahab-cat-center"><span class="w-emoji">${emoji}</span><span>${title}</span></div>`;
-      const slots = ["w-r200","w-r400","w-r600","w-l200","w-l400","w-l600"];
-      (ordered.length === 6 ? ordered : btns.slice(0, 6)).forEach((btn, i) => {
-        btn.classList.add("wahab-pt-btn", slots[i]);
-        box.appendChild(btn);
-      });
-      row.replaceWith(box);
-    });
-  };
-
-  setTimeout(runOnce, 400);
-  document.addEventListener("click", () => setTimeout(runOnce, 120));
-})();
-</script>
-  <style id="wahab-modal-static">
-  #qModal.modal.open,
-  #qModal {
-    background: rgba(8, 14, 26, 0.72) !important;
-    backdrop-filter: blur(4px) !important;
-    animation: none !important;
-    transition: none !important;
-  }
-  #qModal .modal-box,
+  #qModal.modal.open .modal-box,
   .modal.open .modal-box {
     background: #ffffff !important;
     color: #0f172a !important;
@@ -709,7 +641,7 @@ const normalizeBank = (raw) => {
     animation: none !important;
     transition: none !important;
   }
-  #qModal .modal-box :is(h1,h2,h3,h4,p,span,div,label):not(button):not(button *) {
+  #qModal.modal.open .modal-box :is(h1,h2,h3,h4,p,span,div,label):not(button):not(button *) {
     color: #0f172a !important;
   }
 </style>
