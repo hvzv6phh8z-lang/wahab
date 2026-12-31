@@ -143,40 +143,303 @@
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = "wahab_game_json_v5";
-    const CATEGORIES = [
-      { id: "sahaba", name: "الصحابة والصحابيات", file: "sahaba.json", icon: "🕌", color: "#0f766e" },
-    { id: "letters", name: "حروف", file: "letters.json", icon: "🔤", color: "#3b82f6" }
-];
-</script>
-<script>
+    <script>
 (() => {
+  const STORAGE_KEY = "wahab_game_json_v5";
+  const DEFAULT_CATS = [
+    { id: "sahaba", name: "الصحابة والصحابيات", icon: "🕌", color: "#0f766e" },
+    { id: "letters", name: "حروف", icon: "🔤", color: "#3b82f6" },
+    { id: "history", name: "التاريخ", icon: "📜", color: "#b45309" },
+    { id: "geo", name: "الجغرافيا", icon: "🌍", color: "#0284c7" },
+    { id: "science", name: "العلوم", icon: "🔬", color: "#7c3aed" },
+    { id: "riddles", name: "ألغاز", icon: "🧩", color: "#db2777" },
+    { id: "poetry", name: "الشعر والأدب", icon: "✍️", color: "#4f46e5" },
+    { id: "sports", name: "الرياضة", icon: "⚽", color: "#16a34a" }
+  ];
+
+  const state = {
+    cats: [...DEFAULT_CATS],
+    selectedIds: [],
+    questions: [],
+    scores: [0, 0],
+    usedKeys: new Set(),
+    activeQ: null
+  };
+
   const showScreen = (id) => {
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
     const el = document.getElementById(id);
     if (el) el.classList.add("active");
   };
 
-  const bind = (id, fn) => {
-    const el = document.getElementById(id);
-    if (el && !el.dataset.boundFallback) {
-      el.dataset.boundFallback = "1";
-      el.addEventListener("click", fn);
+  const normalizeBank = (raw) => {
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw;
+    if (Array.isArray(raw.questions)) return raw.questions;
+    const out = [];
+    Object.entries(raw).forEach(([cat, items]) => {
+      if (Array.isArray(items)) {
+        items.forEach((q) => out.push({ category: cat, ...q }));
+      }
+    });
+    return out;
+  };
+
+  const loadStoredJson = () => {
+    const box = document.getElementById("jsonBox");
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      if (box) box.value = saved;
+      try {
+        state.questions = normalizeBank(JSON.parse(saved));
+      } catch (_) {}
     }
   };
 
-  window.addEventListener("DOMContentLoaded", () => {
-    bind("btnGoCats", () => showScreen("screenCategories"));
-    bind("btnGoSettings", () => showScreen("screenSettings"));
-    bind("btnBackSettings", () => showScreen("screenHome"));
-    bind("btnHomeFromCats", () => showScreen("screenHome"));
-    bind("btnStartGame", () => showScreen("screenGame"));
-    bind("btnChangeCats", () => showScreen("screenCategories"));
-    bind("btnHomeFromGame", () => showScreen("screenHome"));
+  const tryAutoFetchBanks = async () => {
+    if (state.questions.length) return;
+    const candidates = ["questions_updated.json", "questions_1600.json", "data/questions.json"];
+    for (const path of candidates) {
+      try {
+        const res = await fetch(path, { cache: "no-store" });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const list = normalizeBank(data);
+        if (list.length) {
+          state.questions = list;
+          const notice = document.getElementById("setupNotice");
+          if (notice) notice.textContent = `تم تحميل ${list.length} سؤال من ${path}`;
+          break;
+        }
+      } catch (_) {}
+    }
+  };
 
+  const renderCatsGrid = () => {
+    const grid = document.getElementById("setupCatsGrid");
+    const counter = document.getElementById("selectedCount");
+    if (!grid) return;
+
+    const bankCats = [...new Set(state.questions.map((q) => q.category || q.cat).filter(Boolean))];
+    const list = bankCats.length
+      ? bankCats.map((name, i) => ({
+          id: name,
+          name,
+          icon: DEFAULT_CATS[i % DEFAULT_CATS.length].icon,
+          color: DEFAULT_CATS[i % DEFAULT_CATS.length].color
+        }))
+      : DEFAULT_CATS;
+
+    state.cats = list;
+    grid.innerHTML = "";
+
+    list.forEach((cat) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const active = state.selectedIds.includes(cat.id);
+      btn.className = "cat-card" + (active ? " selected active" : "");
+      btn.style.borderColor = active ? cat.color : "";
+      btn.innerHTML = `<span>${cat.icon}</span><strong>${cat.name}</strong>`;
+      btn.addEventListener("click", () => {
+        if (active) {
+          state.selectedIds = state.selectedIds.filter((x) => x !== cat.id);
+        } else {
+          if (state.selectedIds.length >= 6) return;
+          state.selectedIds.push(cat.id);
+        }
+        renderCatsGrid();
+      });
+      grid.appendChild(btn);
+    });
+
+    if (counter) counter.textContent = String(state.selectedIds.length);
+  };
+
+  const renderScoreboard = () => {
+    const board = document.getElementById("scoreboard");
+    if (!board) return;
+    const t1 = (document.getElementById("team1Input")?.value || "الفريق الأول").trim();
+    const t2 = (document.getElementById("team2Input")?.value || "الفريق الثاني").trim();
+    board.innerHTML = `
+      <div class="score-card"><span>${t1}</span><strong>${state.scores[0]}</strong></div>
+      <div class="score-card"><span>${t2}</span><strong>${state.scores[1]}</strong></div>
+    `;
+  };
+
+  const pickQuestion = (catId, pts) => {
+    const pool = state.questions.filter((q) => {
+      const c = q.category || q.cat || catId;
+      const p = Number(q.points || q.value || 200);
+      return (c === catId || state.cats.length === DEFAULT_CATS.length) && p === pts;
+    });
+    if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
+    const anyCat = state.questions.filter((q) => (q.category || q.cat) === catId);
+    if (anyCat.length) return anyCat[Math.floor(Math.random() * anyCat.length)];
+    return {
+      question: `سؤال تجريبي في فئة (${catId}) بقيمة ${pts} نقطة — أضف أسئلتك من الإعدادات أو JSON.`,
+      answer: "الإجابة التجريبية"
+    };
+  };
+
+  const openModal = (cat, pts, key) => {
     const modal = document.getElementById("qModal");
-    bind("btnCloseModal", () => modal && modal.classList.remove("open", "active"));
-  });
+    const q = pickQuestion(cat.id, pts);
+    state.activeQ = { key, pts };
+
+    const title = document.getElementById("mTitle");
+    const qEl = document.getElementById("mQuestion");
+    const ansBox = document.getElementById("mAnswerBox");
+    const ansList = document.getElementById("mAnswerList");
+
+    if (title) title.textContent = `${cat.name} — ${pts}`;
+    if (qEl) qEl.textContent = q.question || q.q || "";
+    if (ansList) {
+      const answers = Array.isArray(q.answers) ? q.answers : [q.answer || q.a || "—"];
+      ansList.innerHTML = answers.map((x) => `<li>${x}</li>`).join("");
+    }
+    if (ansBox) ansBox.style.display = "none";
+
+    const t1 = (document.getElementById("team1Input")?.value || "الفريق الأول").trim();
+    const t2 = (document.getElementById("team2Input")?.value || "الفريق الثاني").trim();
+    const b1 = document.getElementById("awardT1");
+    const b2 = document.getElementById("awardT2");
+    if (b1) b1.textContent = `+${pts} ${t1}`;
+    if (b2) b2.textContent = `+${pts} ${t2}`;
+
+    if (modal) modal.classList.add("open", "active");
+  };
+
+  const closeModal = () => {
+    const modal = document.getElementById("qModal");
+    if (modal) modal.classList.remove("open", "active");
+    state.activeQ = null;
+  };
+
+  const renderBoard = () => {
+    const grid = document.getElementById("boardGrid");
+    if (!grid) return;
+    renderScoreboard();
+
+    const chosenIds = state.selectedIds.length ? state.selectedIds : state.cats.slice(0, 6).map((c) => c.id);
+    const chosenCats = chosenIds.slice(0, 6).map((id) => state.cats.find((c) => c.id === id) || { id, name: id, color: "#0f766e" });
+    const tiers = [200, 200, 400, 400, 600, 600];
+
+    grid.innerHTML = "";
+    chosenCats.forEach((cat) => {
+      const col = document.createElement("div");
+      col.className = "board-col";
+      const head = document.createElement("div");
+      head.className = "board-cat";
+      head.style.background = cat.color || "#0f766e";
+      head.textContent = cat.name;
+      col.appendChild(head);
+
+      tiers.forEach((pts, idx) => {
+        const key = `${cat.id}_${idx}`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "q-tile" + (state.usedKeys.has(key) ? " used" : "");
+        btn.textContent = String(pts);
+        btn.disabled = state.usedKeys.has(key);
+        btn.addEventListener("click", () => openModal(cat, pts, key));
+        col.appendChild(btn);
+      });
+
+      grid.appendChild(col);
+    });
+  };
+
+  const bindEvents = () => {
+    const on = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", fn);
+    };
+
+    on("btnGoCats", () => {
+      renderCatsGrid();
+      showScreen("screenCategories");
+    });
+    on("btnGoSettings", () => showScreen("screenSettings"));
+    on("btnBackSettings", () => showScreen("screenHome"));
+    on("btnHomeFromCats", () => showScreen("screenHome"));
+    on("btnChangeCats", () => {
+      renderCatsGrid();
+      showScreen("screenCategories");
+    });
+    on("btnHomeFromGame", () => showScreen("screenHome"));
+
+    on("btnStartGame", () => {
+      state.scores = [0, 0];
+      state.usedKeys.clear();
+      renderBoard();
+      showScreen("screenGame");
+    });
+
+    on("btnApplyJson", () => {
+      const box = document.getElementById("jsonBox");
+      const notice = document.getElementById("settingsNotice");
+      try {
+        const parsed = JSON.parse(box?.value || "[]");
+        state.questions = normalizeBank(parsed);
+        localStorage.setItem(STORAGE_KEY, box.value);
+        if (notice) notice.textContent = `تم حفظ ${state.questions.length} سؤال بنجاح.`;
+        renderCatsGrid();
+      } catch (e) {
+        if (notice) notice.textContent = `خطأ في JSON: ${e.message}`;
+      }
+    });
+
+    on("btnResetJson", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      const box = document.getElementById("jsonBox");
+      const notice = document.getElementById("settingsNotice");
+      if (box) box.value = "";
+      if (notice) notice.textContent = "تم حذف المحفوظ.";
+    });
+
+    const fileInput = document.getElementById("jsonFileInput");
+    fileInput?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const box = document.getElementById("jsonBox");
+      if (box) box.value = text;
+      document.getElementById("btnApplyJson")?.click();
+    });
+
+    on("btnToggleAns", () => {
+      const ansBox = document.getElementById("mAnswerBox");
+      if (ansBox) ansBox.style.display = ansBox.style.display === "none" ? "block" : "none";
+    });
+
+    const finishQuestion = (teamIdx) => {
+      if (state.activeQ) {
+        if (teamIdx === 0 || teamIdx === 1) state.scores[teamIdx] += state.activeQ.pts;
+        state.usedKeys.add(state.activeQ.key);
+      }
+      closeModal();
+      renderBoard();
+    };
+
+    on("awardT1", () => finishQuestion(0));
+    on("awardT2", () => finishQuestion(1));
+    on("btnNoPts", () => finishQuestion(null));
+    on("btnCloseModal", closeModal);
+  };
+
+  const init = async () => {
+    bindEvents();
+    loadStoredJson();
+    await tryAutoFetchBanks();
+    renderCatsGrid();
+  };
+
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
 </script>
+</body>
+</html>
