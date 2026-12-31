@@ -5,6 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لعبة وهاب — سين جيم</title>
   <style>
+    /* مربعات الفئات */
+#catsGrid, .cats-grid, .categories-grid, .cat-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)) !important;
+  gap: 12px !important;
+}
+#catsGrid button, .cats-grid button, .cat-grid button, .cat-btn, .cat-card {
+  aspect-ratio: 1 / 1 !important;
+  height: auto !important;
+  min-height: 115px !important;
+  border-radius: 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 10px !important;
+}
     :root {
       --bg: #0b1120; --panel: #111827; --card: #1e293b;
       --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
