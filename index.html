@@ -868,6 +868,16 @@ const normalizeBank = (raw) => {
     }
 
     syncButtons(box);
+    const qBody = [...box.querySelectorAll("p, div")].find((el) =>
+      /سؤال\s+.+?\s+رقم\s+\d+/.test(el.textContent || "")
+    );
+    if (qBody && !qBody.dataset.tagged) {
+      qBody.dataset.tagged = "1";
+      qBody.insertAdjacentHTML(
+        "beforebegin",
+        `<div style="color:#b45309;font-weight:700;margin-bottom:6px;">⚠️ سؤال تجريبي (يحتاج استبدال من ملف JSON)</div>`
+      );
+    }
   };
 
   document.addEventListener(
