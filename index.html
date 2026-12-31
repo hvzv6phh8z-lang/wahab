@@ -691,5 +691,27 @@ const normalizeBank = (raw) => {
   document.addEventListener("click", () => setTimeout(runOnce, 120));
 })();
 </script>
+  <style id="wahab-modal-static">
+  #qModal.modal.open,
+  #qModal {
+    background: rgba(8, 14, 26, 0.72) !important;
+    backdrop-filter: blur(4px) !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  #qModal .modal-box,
+  .modal.open .modal-box {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    opacity: 1 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  #qModal .modal-box :is(h1,h2,h3,h4,p,span,div,label):not(button):not(button *) {
+    color: #0f172a !important;
+  }
+</style>
 </body>
 </html>
