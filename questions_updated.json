@@ -1,60 +1,93 @@
-let rootBundleLoaded = false;
-
-function normalizeCatKey(str = "") {
-  return String(str).trim().toLowerCase().replace(/\s+/g, "_");
-}
-
-function findBundleCategory(bundleCats, cat) {
-  if (!Array.isArray(bundleCats)) return null;
-  const targets = new Set([cat.id, cat.name, normalizeCatKey(cat.name)].map(normalizeCatKey));
-  return bundleCats.find(item => {
-    if (!item || typeof item !== "object") return false;
-    const keys = [item.id, item.slug, item.key, item.name, item.title]
-      .filter(Boolean)
-      .map(normalizeCatKey);
-    return keys.some(k => targets.has(k));
-  }) || null;
-}
-
-async function loadSelectedQuestions() {
-  if (!rootBundleLoaded) {
-    rootBundleLoaded = true;
-    try {
-      const res = await fetch("./questions_updated.json", { cache: "no-store" });
-      if (res.ok) {
-        const bundle = await res.json();
-
-        if (bundle.questionsByCat && typeof bundle.questionsByCat === "object") {
-          for (const [k, v] of Object.entries(bundle.questionsByCat)) {
-            if (Array.isArray(v) && v.length) state.questionsByCat[k] = v;
-          }
+{
+  "exportedAt": "2026-12-31T00:00:00.000Z",
+  "totalCategories": 4,
+  "totalQuestions": 8,
+  "categories": [
+    {
+      "id": "sahaba",
+      "name": "الصحابة والصحابيات",
+      "icon": "🕌",
+      "questions": [
+        {
+          "id": "sahaba-200-1",
+          "pts": 200,
+          "q": "من أول الخلفاء الراشدين؟",
+          "answer": "أبو بكر الصديق رضي الله عنه",
+          "explanation": "أول من أسلم من الرجال ورفيق النبي ﷺ في الهجرة."
+        },
+        {
+          "id": "sahaba-400-1",
+          "pts": 400,
+          "q": "من الصحابي الملقب بسيف الله المسلول؟",
+          "answer": "خالد بن الوليد رضي الله عنه",
+          "explanation": "لقّبه النبي ﷺ بذلك في غزوة مؤتة."
         }
-
-        if (Array.isArray(bundle.categories)) {
-          for (const cat of CATEGORIES) {
-            if (Array.isArray(state.questionsByCat[cat.id]) && state.questionsByCat[cat.id].length) continue;
-            const found = findBundleCategory(bundle.categories, cat);
-            const list = found?.questions || found?.items || found?.data;
-            if (Array.isArray(list) && list.length) {
-              state.questionsByCat[cat.id] = list;
-            }
-          }
+      ]
+    },
+    {
+      "id": "no_dots",
+      "name": "بدون نقاط",
+      "icon": "✍️",
+      "questions": [
+        {
+          "id": "no-dots-200-1",
+          "pts": 200,
+          "q": "اكتب العبارة بدون نقاط",
+          "noDots": "حلم وعلا",
+          "answer": "حلم وعلا",
+          "explanation": "عبارة خالية من الحروف المنقوطة."
+        },
+        {
+          "id": "no-dots-400-1",
+          "pts": 400,
+          "q": "اكتب العبارة بدون نقاط",
+          "noDots": "سماء صافية",
+          "answer": "سماء صافية",
+          "explanation": "تتكون من حروف غير منقوطة."
         }
-      }
-    } catch {}
-  }
-
-  for (const catId of state.selectedCats) {
-    if (Array.isArray(state.questionsByCat[catId]) && state.questionsByCat[catId].length) continue;
-    const cat = CATEGORIES.find(c => c.id === catId);
-    try {
-      const res = await fetch(`data/questions/${cat.file}`, { cache: "no-store" });
-      if (!res.ok) throw new Error();
-      const data = await res.json();
-      state.questionsByCat[catId] = Array.isArray(data) && data.length ? data : buildFallbackQuestions(cat);
-    } catch {
-      state.questionsByCat[catId] = buildFallbackQuestions(cat);
+      ]
+    },
+    {
+      "id": "no_word",
+      "name": "ولا كلمة",
+      "icon": "📲",
+      "questions": [
+        {
+          "id": "no-word-200-1",
+          "pts": 200,
+          "q": "امسح الباركود لكشف الكلمة",
+          "answer": "سراب",
+          "explanation": "وهم بصري ينتج عن انكسار الضوء في طبقات الهواء."
+        },
+        {
+          "id": "no-word-400-1",
+          "pts": 400,
+          "q": "امسح الباركود لكشف الكلمة",
+          "answer": "بوصلة",
+          "explanation": "أداة لتحديد الاتجاهات الجغرافية."
+        }
+      ]
+    },
+    {
+      "id": "letters",
+      "name": "حروف",
+      "icon": "🔤",
+      "questions": [
+        {
+          "id": "letters-200-1",
+          "pts": 200,
+          "q": "دولة عربية تبدأ بحرف (ك) وعاصمتها الكويت؟",
+          "answer": "الكويت",
+          "explanation": "تقع في شمال شرق شبه الجزيرة العربية."
+        },
+        {
+          "id": "letters-400-1",
+          "pts": 400,
+          "q": "حيوان بحري يبدأ بحرف (ح) وهو أضخم الكائنات؟",
+          "answer": "الحوت الأزرق",
+          "explanation": "من الثدييات البحرية."
+        }
+      ]
     }
-  }
-  saveStorage();
+  ]
 }
