@@ -5,28 +5,77 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لعبة وهاب — سين جيم</title>
   <style>
-    /* مربعات الفئات */
+/* مربعات الفئات الهادئة + إيموجي كبير + اختيار داكن */
 #catsGrid, .cats-grid, .categories-grid, .cat-grid {
   display: grid !important;
   grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)) !important;
-  gap: 12px !important;
+  gap: 14px !important;
 }
+
 #catsGrid button, .cats-grid button, .cat-grid button, .cat-btn, .cat-card {
   aspect-ratio: 1 / 1 !important;
   height: auto !important;
-  min-height: 115px !important;
+  min-height: 120px !important;
   border-radius: 14px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
-  padding: 10px !important;
+  padding: 12px 10px !important;
+  gap: 8px !important;
+  background: #1b2432 !important;
+  color: #e6edf5 !important;
+  border: 1px solid rgba(200, 169, 110, 0.25) !important;
+  box-shadow: none !important;
 }
-    :root {
-      --bg: #0b1120; --panel: #111827; --card: #1e293b;
-      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
-      --gold: #f59e0b; --start-bg: #10b981; --start-text: #042f2e;
+
+#catsGrid button span:first-child,
+#catsGrid button .emoji,
+.cat-btn .emoji,
+.cat-card .emoji {
+  font-size: 2.2rem !important;
+  line-height: 1.05 !important;
+}
+
+#catsGrid button.active, #catsGrid button.selected, #catsGrid button[aria-pressed="true"],
+.cat-btn.active, .cat-btn.selected, .cat-card.active, .cat-card.selected {
+  background: #0b0e14 !important;
+  border: 2px solid #c8a96e !important;
+  color: #f3e8d2 !important;
+}
+
+/* لوحة الست فئات: الفئة يمين (مكان الأصفر) والنقاط يسارها */
+.board-row, .cat-row, .question-row, .categories-board-row {
+  display: grid !important;
+  grid-template-columns: minmax(150px, 210px) repeat(6, minmax(64px, 1fr)) !important;
+  align-items: center !important;
+  gap: 8px !important;
+  direction: rtl !important;
+}
+
+.row-cat, .board-cat, .cat-label, .cat-header {
+  background: #232d3d !important;
+  color: #f3e8d2 !important;
+  border: 1px solid rgba(200, 169, 110, 0.5) !important;
+  border-radius: 11px !important;
+  padding: 12px 10px !important;
+  text-align: center !important;
+  font-weight: 700 !important;
+}
+
+.row-points, .points-group, .q-points, .board-points {
+  display: contents !important;
+}
+
+.row-points button, .points-group button, .point-btn, .q-tile {
+  min-height: 50px !important;
+  background: #151c27 !important;
+  color: #e6edf5 !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+} #10b981; --start-text: #042f2e;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: var(--bg); color: var(--text); padding: 18px; }
