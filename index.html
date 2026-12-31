@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لعبة وهاب — سين جيم</title>  
+  <title> وهاب </title>  
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
@@ -697,6 +697,16 @@ const normalizeBank = (raw) => {
   let lastKey = "";
   let answerShown = false;
 
+  const EMOJIS = {
+    "بدون نقاط": "✍️",
+    "الصحابة والصحابيات": "🕌",
+    "حروف": "🔤",
+    "ولا كلمة": "🤐",
+    "أيام العرب والتاريخ": "⚔️",
+    "الشعر النبطي": "🪶",
+    "جغرافيا العالم": "🌍"
+  };
+
   const isTeamBtn = (el) => {
     const t = (el.textContent || "").replace(/\s+/g, " ").trim();
     return /الفريق\s*(الأول|الثاني)/.test(t) || /^\+\d+/.test(t);
@@ -709,41 +719,64 @@ const normalizeBank = (raw) => {
     });
   };
 
+  const cleanTitle = (raw) => {
+    const t = (raw || "")
+      .replace(/\b(200|400|600)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return t || "فئة";
+  };
+
+  const pickEmoji = (title) => {
+    const found = Object.keys(EMOJIS).find((k) => title.includes(k));
+    return found ? EMOJIS[found] : "✨";
+  };
+
   const layoutBoard = () => {
-    const board = document.querySelector("#board, .board, main, .game-board") || document.body;
-    const rows = [...board.querySelectorAll("div, section")].filter((el) => {
-      if (el.closest("#qModal") || el.classList.contains("wahab-cat-box")) return false;
+    const root = document.querySelector("#board, .board, main, .game-board") || document.body;
+
+    const candidates = [...root.querySelectorAll("div, section")].filter((el) => {
+      if (el.closest("#qModal")) return false;
+      if (el.classList.contains("wahab-cat-box")) return false;
       const btns = [...el.children].filter((c) => c.tagName === "BUTTON");
-      return btns.length === 6 && btns.some((b) => /\b(200|400|600)\b/.test(b.textContent || ""));
+      if (btns.length !== 6) return false;
+      const vals = btns.map((b) => (b.textContent || "").trim());
+      return vals.filter((v) => v === "200").length === 2 &&
+             vals.filter((v) => v === "400").length === 2 &&
+             vals.filter((v) => v === "600").length === 2;
     });
 
-    rows.forEach((row) => {
+    candidates.forEach((row) => {
+      if (row.dataset.wahabDone === "1") return;
       const parent = row.parentElement;
-      if (!parent || parent.querySelector(".wahab-cat-box")) return;
+      if (!parent) return;
 
       const labelEl = [...parent.children].find(
-        (c) => c !== row && c.tagName !== "BUTTON" && (c.textContent || "").trim().length > 1
+        (c) => c !== row && c.tagName !== "BUTTON" && !c.classList.contains("wahab-cat-box")
       );
-      const title = (labelEl?.textContent || "فئة").trim();
+      const rawTitle = labelEl ? labelEl.textContent : parent.textContent;
+      const title = cleanTitle(rawTitle);
+      const emoji = pickEmoji(title);
       if (labelEl) labelEl.style.display = "none";
 
       const btns = [...row.children].filter((c) => c.tagName === "BUTTON");
       const byVal = { 200: [], 400: [], 600: [] };
       btns.forEach((b) => {
-        const m = (b.textContent || "").match(/\b(200|400|600)\b/);
-        if (m) byVal[Number(m[1])].push(b);
+        const v = Number((b.textContent || "").trim());
+        if (byVal[v]) byVal[v].push(b);
       });
 
       const box = document.createElement("div");
       box.className = "wahab-cat-box";
+      box.dataset.wahabDone = "1";
       box.style.cssText =
-        "display:grid;grid-template-columns:84px 1fr 84px;grid-template-rows:repeat(3,44px);gap:8px;align-items:center;padding:12px;border-radius:14px;background:rgba(15,23,42,0.06);margin-bottom:12px;";
+        "display:grid;grid-template-columns:88px 1fr 88px;grid-template-rows:repeat(3,44px);gap:8px;align-items:center;padding:12px;border-radius:14px;background:rgba(15,23,42,0.06);margin-bottom:12px;";
 
       const center = document.createElement("div");
       center.className = "wahab-cat-center";
       center.style.cssText =
-        "grid-column:2;grid-row:1/4;display:flex;align-items:center;justify-content:center;font-weight:800;text-align:center;";
-      center.textContent = title;
+        "grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;text-align:center;line-height:1.25;";
+      center.innerHTML = `<span style="font-size:20px">${emoji}</span><span>${title}</span>`;
       box.appendChild(center);
 
       const place = (btn, col, rowNum) => {
@@ -754,7 +787,6 @@ const normalizeBank = (raw) => {
         box.appendChild(btn);
       };
 
-      // يمين (عمود 3) ويسار (عمود 1): 200 فوق، 400 وسط، 600 تحت
       place(byVal[200][0], 3, 1);
       place(byVal[400][0], 3, 2);
       place(byVal[600][0], 3, 3);
@@ -833,9 +865,8 @@ const normalizeBank = (raw) => {
     true
   );
 
-  setInterval(tick, 250);
+  setInterval(tick, 300);
 })();
-</script>
 </script>
 </body>
 </html>
