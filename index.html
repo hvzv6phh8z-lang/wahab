@@ -645,5 +645,93 @@ const normalizeBank = (raw) => {
     color: #0f172a !important;
   }
 </style>
+<style id="wahab-timer-and-board">
+  #wahab-q-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    background: #0f172a;
+    color: #ffffff;
+    margin: 0 8px 8px 0;
+  }
+  #wahab-q-timer.danger {
+    background: #dc2626;
+  }
+  .wahab-cat-box {
+    display: grid;
+    grid-template-columns: 76px 1fr 76px;
+    grid-template-rows: repeat(3, 44px);
+    gap: 8px;
+    align-items: center;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.06);
+  }
+  .wahab-cat-center {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .w-r200 { grid-column: 3; grid-row: 1; }
+  .w-r400 { grid-column: 3; grid-row: 2; }
+  .w-r600 { grid-column: 3; grid-row: 3; }
+  .w-l200 { grid-column: 1; grid-row: 1; }
+  .w-l400 { grid-column: 1; grid-row: 2; }
+  .w-l600 { grid-column: 1; grid-row: 3; }
+</style>
+<script>
+(() => {
+  let timerId = null;
+  let left = 60;
+  let lastKey = "";
+
+  const ensureTimer = () => {
+    const modal = document.querySelector("#qModal");
+    const box = modal?.querySelector(".modal-box");
+    const isOpen = modal && (modal.classList.contains("open") || getComputedStyle(modal).display !== "none");
+    if (!isOpen || !box) {
+      clearInterval(timerId);
+      timerId = null;
+      lastKey = "";
+      return;
+    }
+    let badge = box.querySelector("#wahab-q-timer");
+    if (!badge) {
+      badge = document.createElement("div");
+      badge.id = "wahab-q-timer";
+      box.prepend(badge);
+    }
+    const key = (box.textContent || "").slice(0, 80);
+    if (key !== lastKey) {
+      lastKey = key;
+      left = 60;
+      clearInterval(timerId);
+      const render = () => {
+        badge.textContent = `⏱ ${left}s`;
+        badge.classList.toggle("danger", left <= 10);
+      };
+      render();
+      timerId = setInterval(() => {
+        left = Math.max(0, left - 1);
+        render();
+        if (left === 0) clearInterval(timerId);
+      }, 1000);
+    }
+  };
+
+  setInterval(ensureTimer, 250);
+})();
+</script>
 </body>
 </html>
