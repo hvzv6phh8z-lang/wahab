@@ -76,14 +76,14 @@
 
     <section id="screenSettings" class="screen">
       <div class="top-bar">
-        <h2>⚙️ الإعدادات (JSON)</h2>
-        <button type="button" class="secondary" id="btnBackSettings">رجوع</button>
+        <h2>⚙️ الإعدادات (JSON)</h2>n,
+        <button type="buclass="secondary" id="btnBackSettings">رجوع</button>
       </div>
       <div class="panel">
         <button type="button" class="gold" id="btnExport">تصدير JSON</button>
         <button type="button" id="btnShowJson">عرض JSON</button>
-        <label class="secondary" style="padding:9px 14px;border-radius:10px;cursor:pointer;display:inline-block">
-          استيراد ملف JSON <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
+        <label class="secondary" style="padding:9px 14px;border-radius:10px;cursor:pointer;display:inline-block">tton" 
+          استيراد ملف JSON <input type="file" id="jsonFileInput" accept=".jsoapplication/json" style="display:none" />
         </label>
         <button type="button" id="btnApplyJson">تطبيق JSON</button>
         <button type="button" class="secondary" id="btnResetJson">حذف المحفوظ</button>
@@ -147,4 +147,36 @@
     const STORAGE_KEY = "wahab_game_json_v5";
     const CATEGORIES = [
       { id: "sahaba", name: "الصحابة والصحابيات", file: "sahaba.json", icon: "🕌", color: "#0f766e" },
-      { id: "letters", name: "حروف", file: "letters.json", icon: "🔤", color: "#
+    { id: "letters", name: "حروف", file: "letters.json", icon: "🔤", color: "#3b82f6" }
+];
+</script>
+<script>
+(() => {
+  const showScreen = (id) => {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+    const el = document.getElementById(id);
+    if (el) el.classList.add("active");
+  };
+
+  const bind = (id, fn) => {
+    const el = document.getElementById(id);
+    if (el && !el.dataset.boundFallback) {
+      el.dataset.boundFallback = "1";
+      el.addEventListener("click", fn);
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    bind("btnGoCats", () => showScreen("screenCategories"));
+    bind("btnGoSettings", () => showScreen("screenSettings"));
+    bind("btnBackSettings", () => showScreen("screenHome"));
+    bind("btnHomeFromCats", () => showScreen("screenHome"));
+    bind("btnStartGame", () => showScreen("screenGame"));
+    bind("btnChangeCats", () => showScreen("screenCategories"));
+    bind("btnHomeFromGame", () => showScreen("screenHome"));
+
+    const modal = document.getElementById("qModal");
+    bind("btnCloseModal", () => modal && modal.classList.remove("open", "active"));
+  });
+})();
+</script>
