@@ -630,6 +630,71 @@ const normalizeBank = (raw) => {
       document.head.appendChild(style);
     })();
   </script>
+<script>
+(() => {
+  const emojiMap = {
+    "الصحابة والصحابيات": "🕌",
+    "بدون نقاط": "✍️",
+    "حروف": "🔤",
+    "ولا كلمة": "🤐",
+    "أيام العرب والتاريخ": "📜",
+    "الشعر النبطي": "🪶"
+  };
 
+  const fixBoard = () => {
+    if (!document.getElementById("wahab-live-fix")) {
+      const style = document.createElement("style");
+      style.id = "wahab-live-fix";
+      style.textContent = `
+        .wahab-board-wrap { display:grid!important; grid-template-columns:repeat(3,minmax(260px,1fr))!important; gap:14px!important; direction:rtl!important; }
+        @media (max-width:1100px){ .wahab-board-wrap{ grid-template-columns:repeat(2,minmax(260px,1fr))!important; } }
+        @media (max-width:700px){ .wahab-board-wrap{ grid-template-columns:1fr!important; } }
+        .wahab-cat-box { display:grid!important; grid-template-columns:64px minmax(110px,1fr) 64px!important; grid-template-rows:repeat(3,52px)!important; grid-template-areas:"r200 cat l200" "r400 cat l400" "r600 cat l600"!important; gap:7px!important; background:#141c29!important; border:1px solid rgba(200,169,110,.45)!important; border-radius:14px!important; padding:8px!important; }
+        .wahab-cat-center { grid-area:cat!important; display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:6px!important; background:#1f2a3d!important; color:#f3e8d2!important; border:1px solid rgba(200,169,110,.65)!important; border-radius:10px!important; padding:6px!important; text-align:center!important; font-weight:800!important; }
+        .wahab-cat-center .w-emoji { font-size:2rem!important; line-height:1!important; }
+        .wahab-pt-btn { background:#233046!important; color:#eef2f7!important; border:1px solid rgba(200,169,110,.35)!important; border-radius:9px!important; font-weight:800!important; font-variant-numeric:tabular-nums!important; cursor:pointer!important; }
+        .w-r200{grid-area:r200!important;} .w-r400{grid-area:r400!important;} .w-r600{grid-area:r600!important;}
+        .w-l200{grid-area:l200!important;} .w-l400{grid-area:l400!important;} .w-l600{grid-area:l600!important;}
+      `;
+      document.head.appendChild(style);
+    }
+
+    const rows = [...document.querySelectorAll("div,section")].filter(el => {
+      if (el.classList.contains("wahab-cat-box")) return false;
+      const btns = el.querySelectorAll("button");
+      return btns.length === 6 && ![...el.children].some(c => c.querySelectorAll("button").length === 6);
+    });
+    if (!rows.length) return;
+    rows[0].parentElement.classList.add("wahab-board-wrap");
+
+    rows.forEach(row => {
+      const btns = [...row.querySelectorAll("button")];
+      const rawTitle = (row.textContent || "").replace(/(200|400|600|\d+)/g, "").replace(/[⭐🕌✍️🔤🤐📜🪶]/g, "").trim();
+      const key = Object.keys(emojiMap).find(k => rawTitle.includes(k));
+      const title = key || rawTitle.split("\n")[0].trim();
+      const emoji = emojiMap[key] || "⭐";
+
+      const byVal = { 200: [], 400: [], 600: [] };
+      btns.forEach(b => {
+        const v = Number((b.textContent || "").match(/\d+/)?.[0]);
+        if (byVal[v]) byVal[v].push(b);
+      });
+      const ordered = [byVal[200][0], byVal[400][0], byVal[600][0], byVal[200][1], byVal[400][1], byVal[600][1]].filter(Boolean);
+
+      const box = document.createElement("div");
+      box.className = "wahab-cat-box";
+      box.innerHTML = `<div class="wahab-cat-center"><span class="w-emoji">${emoji}</span><span>${title}</span></div>`;
+      const slots = ["w-r200","w-r400","w-r600","w-l200","w-l400","w-l600"];
+      (ordered.length === 6 ? ordered : btns.slice(0, 6)).forEach((btn, i) => {
+        btn.classList.add("wahab-pt-btn", slots[i]);
+        box.appendChild(btn);
+      });
+      row.replaceWith(box);
+    });
+  };
+
+  setInterval(fixBoard, 500);
+})();
+</script>
 </body>
 </html>
