@@ -721,7 +721,9 @@ const normalizeBank = (raw) => {
 
   const cleanTitle = (raw) => {
     const t = (raw || "")
-      .replace(/\b(200|400|600)\b/g, " ")
+      .replace(/(?:200|400|600)+/g, " ")
+      .replace(/نقاط/g, " ")
+      .replace(/⏱\s*\d+s/g, " ")
       .replace(/\s+/g, " ")
       .trim();
     return t || "فئة";
@@ -736,26 +738,26 @@ const normalizeBank = (raw) => {
     const root = document.querySelector("#board, .board, main, .game-board") || document.body;
 
     const candidates = [...root.querySelectorAll("div, section")].filter((el) => {
-      if (el.closest("#qModal")) return false;
-      if (el.classList.contains("wahab-cat-box")) return false;
+      if (el.closest("#qModal") || el.closest(".wahab-cat-box")) return false;
+      if (el.dataset.wahabDone === "1") return false;
       const btns = [...el.children].filter((c) => c.tagName === "BUTTON");
       if (btns.length !== 6) return false;
       const vals = btns.map((b) => (b.textContent || "").trim());
-      return vals.filter((v) => v === "200").length === 2 &&
-             vals.filter((v) => v === "400").length === 2 &&
-             vals.filter((v) => v === "600").length === 2;
+      return (
+        vals.filter((v) => v === "200").length === 2 &&
+        vals.filter((v) => v === "400").length === 2 &&
+        vals.filter((v) => v === "600").length === 2
+      );
     });
 
     candidates.forEach((row) => {
-      if (row.dataset.wahabDone === "1") return;
       const parent = row.parentElement;
       if (!parent) return;
 
       const labelEl = [...parent.children].find(
         (c) => c !== row && c.tagName !== "BUTTON" && !c.classList.contains("wahab-cat-box")
       );
-      const rawTitle = labelEl ? labelEl.textContent : parent.textContent;
-      const title = cleanTitle(rawTitle);
+      const title = cleanTitle(labelEl ? labelEl.textContent : "");
       const emoji = pickEmoji(title);
       if (labelEl) labelEl.style.display = "none";
 
@@ -799,6 +801,23 @@ const normalizeBank = (raw) => {
     });
   };
 
+  const paintBadge = (badge) => {
+    badge.style.setProperty("position", "relative", "important");
+    badge.style.setProperty("z-index", "50", "important");
+    badge.style.setProperty("display", "inline-flex", "important");
+    badge.style.setProperty("align-items", "center", "important");
+    badge.style.setProperty("gap", "6px", "important");
+    badge.style.setProperty("padding", "6px 14px", "important");
+    badge.style.setProperty("border-radius", "999px", "important");
+    badge.style.setProperty("font-weight", "800", "important");
+    badge.style.setProperty("font-size", "15px", "important");
+    badge.style.setProperty("direction", "ltr", "important");
+    badge.style.setProperty("unicode-bidi", "isolate", "important");
+    badge.style.setProperty("color", "#ffffff", "important");
+    badge.style.setProperty("background", left <= 10 ? "#dc2626" : "#0f172a", "important");
+    badge.style.setProperty("margin", "0 0 10px 0", "important");
+  };
+
   const tick = () => {
     layoutBoard();
 
@@ -818,8 +837,6 @@ const normalizeBank = (raw) => {
     if (!badge) {
       badge = document.createElement("div");
       badge.id = "wahab-q-timer";
-      badge.style.cssText =
-        "position:relative;z-index:20;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-weight:800;font-size:15px;background:#0f172a;color:#fff;margin:0 0 10px 0;";
       box.prepend(badge);
     }
 
@@ -837,7 +854,7 @@ const normalizeBank = (raw) => {
 
       const render = () => {
         badge.textContent = `⏱ ${left}s`;
-        badge.style.background = left <= 10 ? "#dc2626" : "#0f172a";
+        paintBadge(badge);
       };
       render();
 
@@ -846,6 +863,8 @@ const normalizeBank = (raw) => {
         render();
         if (left === 0) clearInterval(timerId);
       }, 1000);
+    } else {
+      paintBadge(badge);
     }
 
     syncButtons(box);
