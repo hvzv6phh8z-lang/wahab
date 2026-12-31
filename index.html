@@ -193,6 +193,7 @@
 const normalizeBank = (raw) => {
   if (!raw) return [];
   if (Array.isArray(raw)) return raw;
+  if (Array.isArray(raw.questions)) return raw.questions;
  const out = [];
   const cats = raw.categories;
   const collect = (catName, node) => {
