@@ -172,18 +172,33 @@
     if (el) el.classList.add("active");
   };
 
-  const normalizeBank = (raw) => {
-    if (!raw) return [];
-    if (Array.isArray(raw)) return raw;
-    if (Array.isArray(raw.questions)) return raw.questions;
-    const out = [];
-    Object.entries(raw).forEach(([cat, items]) => {
+const normalizeBank = (raw) => {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  if (Array.isArray(raw.questions)) return raw.questions;
+
+  const out = [];
+  const cats = raw.categories;
+
+  if (Array.isArray(cats)) {
+    cats.forEach((c, i) => {
+      const catName = c?.name || c?.title || c?.category || `فئة ${i + 1}`;
+      const items = c?.questions || c?.items || [];
       if (Array.isArray(items)) {
-        items.forEach((q) => out.push({ category: cat, ...q }));
+        items.forEach((q) => out.push({ category: catName, ...q }));
       }
     });
     return out;
-  };
+  }
+
+  const sourceObj = (cats && typeof cats === "object") ? cats : raw;
+  Object.entries(sourceObj).forEach(([cat, items]) => {
+    if (Array.isArray(items)) {
+      items.forEach((q) => out.push({ category: cat, ...q }));
+    }
+  });
+  return out;
+};
 
   const loadStoredJson = () => {
     const box = document.getElementById("jsonBox");
