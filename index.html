@@ -175,28 +175,33 @@
 const normalizeBank = (raw) => {
   if (!raw) return [];
   if (Array.isArray(raw)) return raw;
-  if (Array.isArray(raw.questions)) return raw.questions;
-
-  const out = [];
+ const out = [];
   const cats = raw.categories;
-
+  const collect = (catName, node) => {
+    if (!node) return;
+    if (Array.isArray(node)) {
+      node.forEach((q) => {
+        if (q && typeof q === "object") out.push({ category: catName, ...q });
+      });
+      return;
+    }
+    if (typeof node === "object") {
+      const label = node.name || node.title || node.label || catName;
+      if (Array.isArray(node.questions)) collect(label, node.questions);
+      if (Array.isArray(node.items)) collect(label, node.items);
+      Object.entries(node).forEach(([k, v]) => {
+        if (!["questions", "items", "name", "title", "label"].includes(k)) {
+          if (Array.isArray(v) || (v && typeof v === "object")) collect(label, v);
+        }
+      });
+    }
+  };
   if (Array.isArray(cats)) {
-    cats.forEach((c, i) => {
-      const catName = c?.name || c?.title || c?.category || `فئة ${i + 1}`;
-      const items = c?.questions || c?.items || [];
-      if (Array.isArray(items)) {
-        items.forEach((q) => out.push({ category: catName, ...q }));
-      }
-    });
+    cats.forEach((c, i) => collect(c?.name || c?.title || c?.category || `فئة ${i + 1}`, c));
     return out;
   }
-
   const sourceObj = (cats && typeof cats === "object") ? cats : raw;
-  Object.entries(sourceObj).forEach(([cat, items]) => {
-    if (Array.isArray(items)) {
-      items.forEach((q) => out.push({ category: cat, ...q }));
-    }
-  });
+  Object.entries(sourceObj).forEach(([cat, val]) => collect(cat, val));
   return out;
 };
 
