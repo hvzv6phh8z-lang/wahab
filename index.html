@@ -927,8 +927,8 @@
     function renderBoard() {
       var grid = document.getElementById("boardGrid");
       grid.innerHTML = "";
-      var t1Name = document.getElementById("t1Input").value || "الفريق الأول";
-      var t2Name = document.getElementById("t2Input").value || "الفريق الثاني";
+      var t1Name = document.getElementById("t1Input").value || "";
+      var t2Name = document.getElementById("t2Input").value || "";
 
       state.selectedCats.forEach(function(catName) {
         var catObj = CATEGORIES.find(function(c) { return c.name === catName; }) || { name: catName, icon: "📌" };
